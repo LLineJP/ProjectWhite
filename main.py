@@ -44,6 +44,14 @@ class White(QWidget):
             # *を付けることでタプル（複数の値を同時に受け渡すやつ）を展開できる。とっても便利。
             self.move(*self.calc_moved_pos())
 
+    def keyPressEvent(self, event):  # ESCで閉じられるように。
+
+        # 押されてるキーを取得して、それとESCキーの定数を比較して一致したら閉じる。それ以外ならそのまま処理。
+        if event.key() == Qt.Key.Key_Escape:
+            self.close()
+        else:
+            super().keyPressEvent(event)
+
 
 # 変数にして分かりやすく
 app = QApplication(sys.argv)
