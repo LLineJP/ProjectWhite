@@ -1,15 +1,14 @@
 import sys
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QLabel, QMainWindow
+from PySide6.QtWidgets import QApplication, QWidget
 
 
 # 関数やメソッドをまとめて分かりやすく（クラス）
-class White(QMainWindow):
+class White(QWidget):
     # 初期化メソッド。勝手に最初に実行される。コンストラクタ。
     def __init__(self):  # selfは作られたオブジェクト（インスタンス）自身を指す。
         super().__init__()
-        self.label = QLabel("HelloWorld!")
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
 
     # Qtのマウス押下イベント処理をオーバーライドして、クリック座標を保存する。
@@ -26,11 +25,11 @@ class White(QMainWindow):
     # だからドラッグして0,0を中心にドラッグしようとする前に-クリックした座標をして補正。
     # これで最初にクリックした位置を中心としてドラッグできる
     def calc_moved_pos(self):
-        self.moved_x, self.moved_y = (
+        moved_x, moved_y = (
             self.now_x - self.clicked_x,
             self.now_y - self.clicked_y,
         )
-        return self.moved_x, self.moved_y
+        return moved_x, moved_y
 
     # マウスが動いてるときスクリーン座標を保存する。
     def mouseMoveEvent(self, event):
