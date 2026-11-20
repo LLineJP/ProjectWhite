@@ -1,21 +1,46 @@
 import sys
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication, QWidget
+from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtWidgets import QApplication, QMainWindow, QWidget
+
+
+# 描画系のクラス定義
+class PaintWidget(QWidget):
+    def paintEvent(self, event):
+
+        painter = QPainter(self)  # QPainterを初期化
+
+        starting_point = (  # 描画座標をタプルで定義
+            QPoint(40, 0),
+            QPoint(80, 40),
+            QPoint(40, 80),
+            QPoint(0, 40),
+        )
+
+        painter.setPen(QPen(QColor("black"), 2))  # ペン色と太さの設定
+        painter.setBrush(QColor("white"))  # 塗りつぶし色の設定
+
+        painter.drawPolygon(starting_point)  # タプルをもとに描画
 
 
 # 関数やメソッドをまとめて分かりやすく（クラス）
-class White(QWidget):
+class White(QMainWindow):
     # 初期化メソッド。勝手に最初に実行される。コンストラクタ。
     def __init__(self):  # selfは作られたオブジェクト（インスタンス）自身を指す。
         super().__init__()
-        self.setWindowFlags(Qt.WindowType.FramelessWindowHint)
+
+        self.setWindowFlags(Qt.WindowType.FramelessWindowHint)  # タイトルバーを非表示
+
+        # 描画関連
+        self.paint_widget = PaintWidget()  # 定義したクラスからインスタンスを作る。
+        self.setCentralWidget(self.paint_widget)  # インスタンスをウィンドウに配置する。
 
     # Qtのマウス押下イベント処理をオーバーライドして、クリック座標を保存する。
     def mousePressEvent(self, event):
         pos = event.position()
 
-        # self.でインスタンス変数を宣言できる。インスタンス内ならどこでも使える。
+        # self.でインスタンス変数を宣言できる。同一のインスタンス内ならどこでも使える。
         self.clicked_x = pos.x()
         self.clicked_y = pos.y()
 
@@ -41,7 +66,7 @@ class White(QWidget):
 
         # マウスがクリックされている=ドラッグ中だけ移動処理。
         if event.buttons() & Qt.MouseButton.LeftButton:
-            # *を付けることでタプル（複数の値を同時に受け渡すやつ）を展開できる。とっても便利。
+            # *を付けることでタプル（不変である複数の値をまとめて保持するデータ型）を展開できる。とっても便利。
             self.move(*self.calc_moved_pos())
 
     def keyPressEvent(self, event):  # ESCで閉じられるように。
