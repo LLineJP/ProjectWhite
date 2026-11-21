@@ -20,6 +20,8 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
             | Qt.WindowType.FramelessWindowHint  # タイトルバーを非表示
         )
 
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+
         # 描画関連
         self.setCentralWidget(self.paint_widget)  # インスタンスをウィンドウに配置する。
 
