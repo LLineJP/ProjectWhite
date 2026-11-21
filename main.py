@@ -79,11 +79,10 @@ class PaintWidget(QWidget):
 
     def paintEvent(self, event):
         painter = QPainter(self)  # painter初期化。同じ描画イベントにではこれを共有。
+        # アンチエイリアスを有効に
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         self.draw_body(painter)
-        self.draw_eyes(
-            painter,
-            "left",
-        )
+        self.draw_eyes(painter, "left")
         self.draw_eyes(painter, "right")
 
     def draw_body(self, painter):
