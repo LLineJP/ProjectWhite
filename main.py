@@ -1,6 +1,7 @@
+import random
 import sys
 
-from PySide6.QtCore import QPoint, Qt
+from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QApplication, QMainWindow, QWidget
 
@@ -11,6 +12,7 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         super().__init__()
         # 定義したクラスからインスタンスを作る。
         self.paint_widget = PaintWidget()
+        self.animation_controller = AnimationController(self.paint_widget)
         # ウィンドウ系
         self.setWindowFlags(Qt.WindowType.FramelessWindowHint)  # タイトルバーを非表示
 
@@ -67,6 +69,9 @@ class PaintWidget(QWidget):
         self.is_open_left = True
         self.is_open_right = True
 
+        self.is_using_left = False
+        self.is_using_right = False
+
     def paintEvent(self, event):
         painter = QPainter(self)  # painter初期化。同じ描画イベントにではこれを共有。
         self.draw_body(painter)
@@ -120,6 +125,84 @@ class PaintWidget(QWidget):
 
         (start_x, start_y), (end_x, end_y) = draw  # タプルを展開
         painter.drawLine(start_x, start_y, end_x, end_y)  # 描画
+
+    # 指定された方向の目が使用可能か確認（TF)
+    def can_blink(self, position):
+        if position == "left":
+            return not self.is_using_left
+
+        elif position == "right":
+            return not self.is_using_right
+
+        elif position == "both":
+            return not (self.is_using_left or self.is_using_right)
+
+        return False
+
+    def use_eye(self, position):
+        if self.can_blink(position):
+            if position == "left":
+                self.is_using_left = True
+                return True
+
+            elif position == "right":
+                self.is_using_right = True
+                return True
+
+            elif position == "both":
+                self.is_using_right = True
+                self.is_using_left = True
+                return True
+        return False
+
+    def blink_done(self, position):
+        if position == "left":
+            # 目を使い終わった（処理終了）なので使用中を撤廃
+            self.is_using_left = False
+        elif position == "right":
+            # 目を使い終わった（処理終了）なので使用中を撤廃
+            self.is_using_right = False
+
+        elif position == "both":
+            # 目を使い終わった（処理終了）なので使用中を撤廃
+            self.is_using_left = False
+            self.is_using_right = False
+
+    def blink(self, position):
+
+        def switch_is_open():  # 目の状態を反転させる。a = not aで反転。
+            if position == "left":
+                self.is_open_left = not self.is_open_left
+                self.update()
+            elif position == "right":
+                self.is_open_right = not self.is_open_right
+                self.update()
+
+            elif position == "both":
+                self.is_open_left = not self.is_open_left
+                self.is_open_right = not self.is_open_right
+                self.update()
+
+        def undo():
+            # 目の状態を反転させるswitch_is_openを呼んで目の状態を戻す
+            switch_is_open()
+            self.blink_done(position)
+
+        if self.use_eye(position):
+            switch_is_open()  # 瞬きする(目の状態を反転)
+            QTimer.singleShot(500, undo)  # 目の状態を元に戻す（反転を反転)
+
+
+# キャラクターのアニメーションタイミングと状態を管理したい。
+class AnimationController:
+    def __init__(self, paint_widget):
+        self.paint_widget = paint_widget
+        self.blink_loop()
+
+    def blink_loop(self):
+        rng = random.randint(3000, 10000)
+        self.paint_widget.blink("both")
+        QTimer.singleShot(rng, self.blink_loop)
 
 
 app = QApplication(sys.argv)
