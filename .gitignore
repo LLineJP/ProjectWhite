@@ -4,3 +4,5 @@ __pycache__/
 .env
 diary.txt
 main.py.backup
+AGENTS.md
+docs/
