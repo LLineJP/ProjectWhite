@@ -16,7 +16,6 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         # ウィンドウ系
         self.setWindowFlags(
             Qt.WindowType.WindowStaysOnTopHint  # 最前面固定
-            | Qt.WindowType.WindowDoesNotAcceptFocus  # フォーカスを奪わないように
             | Qt.WindowType.FramelessWindowHint  # タイトルバーを非表示
         )
 
