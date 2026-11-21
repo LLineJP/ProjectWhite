@@ -14,7 +14,11 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         self.paint_widget = PaintWidget()
         self.animation_controller = AnimationController(self.paint_widget)
         # ウィンドウ系
-        self.setWindowFlags(Qt.WindowType.FramelessWindowHint)  # タイトルバーを非表示
+        self.setWindowFlags(
+            Qt.WindowType.WindowStaysOnTopHint  # 最前面固定
+            | Qt.WindowType.WindowDoesNotAcceptFocus  # ウィンドウ背景透過
+            | Qt.WindowType.FramelessWindowHint  # タイトルバーを非表示
+        )
 
         # 描画関連
         self.setCentralWidget(self.paint_widget)  # インスタンスをウィンドウに配置する。
