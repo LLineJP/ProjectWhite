@@ -61,9 +61,22 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
 
 # 描画系のクラス定義
 class PaintWidget(QWidget):
-    def paintEvent(self, event):
+    def __init__(self):  # コンストラクタ。使う変数を定義したい。
+        super().__init__()
 
-        painter = QPainter(self)  # QPainterを初期化
+        self.is_open_left = True
+        self.is_open_right = True
+
+    def paintEvent(self, event):
+        painter = QPainter(self)  # painter初期化。同じ描画イベントにではこれを共有。
+        self.draw_body(painter)
+        self.draw_eyes(
+            painter,
+            "left",
+        )
+        self.draw_eyes(painter, "right")
+
+    def draw_body(self, painter):
 
         starting_point = (  # 描画座標をタプルで定義
             QPoint(40, 0),
@@ -72,10 +85,41 @@ class PaintWidget(QWidget):
             QPoint(0, 40),
         )
 
-        painter.setPen(QPen(QColor("black"), 2))  # ペン色と太さの設定
+        painter.setPen(QPen(QColor("black"), 1.5))  # ペン色と太さの設定
+
         painter.setBrush(QColor("white"))  # 塗りつぶし色の設定
 
         painter.drawPolygon(starting_point)  # タプルをもとに描画
+
+    def draw_eyes(self, painter, pos):
+
+        painter.setPen(QPen(QColor("black"), 3))  # ペン色と太さの設定
+
+        # 各状態の目の起点、終点を二重タプルで管理。
+
+        left_eye_pos = ((30, 30), (30, 39))
+
+        close_left_eye_pos = ((29, 34), (31, 34))
+
+        right_eye_pos = ((50, 30), (50, 39))
+
+        close_right_eye_pos = ((49, 34), (51, 34))
+
+        # 引数に応じて返すタプルを選択。
+        if pos == "left":
+            if self.is_open_left:
+                draw = left_eye_pos
+            else:
+                draw = close_left_eye_pos
+
+        elif pos == "right":
+            if self.is_open_right:
+                draw = right_eye_pos
+            else:
+                draw = close_right_eye_pos
+
+        (start_x, start_y), (end_x, end_y) = draw  # タプルを展開
+        painter.drawLine(start_x, start_y, end_x, end_y)  # 描画
 
 
 app = QApplication(sys.argv)
