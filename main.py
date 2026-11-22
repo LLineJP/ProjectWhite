@@ -97,11 +97,10 @@ class PaintWidget(QWidget):
 
     def draw_body(self, painter, char_size):
 
-        self.char_size = int(char_size)
         self.char_half = int(char_size // 2)
         self.center = int(self.height() // 2)
 
-        starting_point = (  # ひし形の頂点を田プrで管理
+        starting_point = (  # ひし形の頂点をタプルで管理
             QPoint(self.center, self.margin),  # 上
             QPoint(self.center + self.char_half, self.center),  # 右
             QPoint(self.center, self.center + self.char_half),  # 下
