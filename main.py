@@ -1,5 +1,7 @@
+import math
 import random
 import sys
+import time
 
 from PySide6.QtCore import QPoint, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
@@ -12,8 +14,8 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         super().__init__()
 
         # キャラクター状態の定義
-        self.window_size = 80
-        self.margin = 0
+        self.window_size = 100
+        self.margin = 15
         self.char_size = self.window_size - self.margin * 2
 
         # 定義したクラスからインスタンスを作る。
@@ -31,20 +33,20 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         # 描画関連
         self.setCentralWidget(self.paint_widget)  # インスタンスをウィンドウに配置する。
 
-    # Qtのマウス押下イベント処理をオーバーライドして、クリック座標を保存する。
     def mousePressEvent(self, event):
+        # Qtのマウス押下イベント処理をオーバーライドして、クリック座標を保存する。
         pos = event.position()
 
         # self.でインスタンス変数を宣言できる。同一のインスタンス内ならどこでも使える。
         self.clicked_x = pos.x()
         self.clicked_y = pos.y()
 
-    # そのままself.moveしてしまうと、ウィンドウ座標の0,0を中心にドラッグしてしまう。
-    # だから、最初にクリックした位置を保存してその分だけ0,0から補正しないといけない。
-    # クリックした位置は0,0＋クリックした座標。
-    # だからドラッグして0,0を中心にドラッグしようとする前に-クリックした座標をして補正。
-    # これで最初にクリックした位置を中心としてドラッグできる
     def calc_moved_pos(self):
+        # そのままself.moveしてしまうと、ウィンドウ座標の0,0を中心にドラッグしてしまう。
+        # だから、最初にクリックした位置を保存してその分だけ0,0から補正しないといけない。
+        # クリックした位置は0,0＋クリックした座標。
+        # だからドラッグして0,0を中心にドラッグしようとする前に-クリックした座標をして補正。
+        # これで最初にクリックした位置を中心としてドラッグできる
         moved_x, moved_y = (
             self.now_x - self.clicked_x,
             self.now_y - self.clicked_y,
@@ -73,10 +75,11 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
             super().keyPressEvent(event)
 
 
-# 描画系のクラス定義
-class PaintWidget(QWidget):
+class PaintWidget(QWidget):  # 描画系のクラス定義
     def __init__(self, char_size, margin):  # コンストラクタ。使う変数を定義したい。
         super().__init__()
+
+        # 使う色々な変数に初期値を代入していく。
 
         self.char_size = char_size
         self.margin = margin
@@ -87,11 +90,20 @@ class PaintWidget(QWidget):
         self.is_using_left = False
         self.is_using_right = False
 
-    def paintEvent(self, event):
+        self.float_offset = 0
+
+    def paintEvent(self, event):  # Qtの描画更新をオーバーライドしてWhiteを描画
         painter = QPainter(self)  # painter初期化。同じ描画イベントにではこれを共有。
         # アンチエイリアスを有効に
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+
+        # ホバーさせるために計算された値に移動
+        painter.translate(0, self.float_offset)
+
+        # 体の描画
         self.draw_body(painter, self.char_size)
+
+        # 両目の描画
         self.draw_eyes(painter, "left")
         self.draw_eyes(painter, "right")
 
@@ -171,8 +183,8 @@ class PaintWidget(QWidget):
         (start_x, start_y), (end_x, end_y) = draw  # タプルを展開
         painter.drawLine(start_x, start_y, end_x, end_y)  # 描画
 
-    # 指定された方向の目が使用可能か確認（TF)
-    def can_blink(self, position):
+    def can_blink(self, position):  # 指定された方向の目が使用可能か確認（TF)
+
         if position == "left":
             return not self.is_using_left
 
@@ -184,7 +196,7 @@ class PaintWidget(QWidget):
 
         return False
 
-    def use_eye(self, position):
+    def use_eye(self, position):  # 指定された目に使用中フラグを立てる。
         if self.can_blink(position):
             if position == "left":
                 self.is_using_left = True
@@ -200,7 +212,7 @@ class PaintWidget(QWidget):
                 return True
         return False
 
-    def blink_done(self, position):
+    def blink_done(self, position):  # ↑を完了させフラグを降ろす。
         if position == "left":
             # 目を使い終わった（処理終了）なので使用中を撤廃
             self.is_using_left = False
@@ -237,11 +249,26 @@ class PaintWidget(QWidget):
             switch_is_open()  # 瞬きする(目の状態を反転)
             QTimer.singleShot(500, undo)  # 目の状態を元に戻す（反転を反転)
 
+    def hover_move(self, offset):  # hoverloopで更新された値をpaintEvent側に橋渡しする。
 
-# キャラクターのアニメーションタイミングと状態を管理したい。
-class AnimationController:
+        self.float_offset = offset
+        self.update()
+
+
+class AnimationController:  # キャラクターのアニメーションタイミングと状態を管理したい。
     def __init__(self, paint_widget):
-        self.paint_widget = paint_widget
+        self.paint_widget = paint_widget  # 紐づけ
+        self.start_time = time.monotonic()  # 文字通り
+
+        # ホバーの周期を管理するタイマー設定
+        self.hover_timer = QTimer(self.paint_widget)
+        # 間隔を設定。減らすとタイマーの発火頻度が上がる。（事実上fps向上
+        self.hover_timer.setInterval(16)
+        # 16ms経ったらhover_loopを呼び出して値を更新する。
+        self.hover_timer.timeout.connect(self.hover_loop)
+        # タイマーを開始する。
+        self.hover_timer.start()
+
         self.blink_loop()
 
     def blink_loop(self):
@@ -249,12 +276,29 @@ class AnimationController:
         self.paint_widget.blink("both")
         QTimer.singleShot(rng, self.blink_loop)
 
+    def hover_loop(self):
+        # この関数では計算のみを行う。なお、Qtimerによりこの処理は16ms周期≒fps60で行われる。
+        power = 3  # 動きの強度。どれくらい上下に移動するか
+        period = 3  # 浮遊速度。何秒周期で動くか。
 
+        # 現在時間から開始時間を引いて経過時間を求める。
+        elapsed_time = time.monotonic() - self.start_time
+
+        # sinは角度に応じて-1~1の値を返す。また、tauは一週分の角度を返す定数。
+        # tauはsinで使いやすい値にするために使う。tauは2pi。1piだと半周。
+        # elapsed_time / periodは経過時間が周期の何倍になったか。1で1週。
+        # powerがこの計算式でマイナスなのはQtの座標系が下への移動を＋、上への移動を－とするためその補正。
+        offset = -power * math.sin(math.tau * elapsed_time / period)
+        self.paint_widget.hover_move(offset)
+
+
+# インスタンス生成
 app = QApplication(sys.argv)
 window = White()
 
-window.setFixedSize(
-    window.window_size, window.window_size
-)  # ウィンドウサイズを80px四方に固定。
+# ウィンドウサイズを80px四方に固定。
+window.setFixedSize(window.window_size, window.window_size)
+
 window.show()
+
 sys.exit(app.exec())  # イベントループの開始。
