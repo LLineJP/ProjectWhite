@@ -35,11 +35,13 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
 
     def mousePressEvent(self, event):
         # Qtのマウス押下イベント処理をオーバーライドして、クリック座標を保存する。
+        # 11/22：後続の QWidget.move() が整数座標を要求するため、ここで整数化している。
+        # なお個別に整数化するため下のやつで整数化している。
         pos = event.position()
 
         # self.でインスタンス変数を宣言できる。同一のインスタンス内ならどこでも使える。
-        self.clicked_x = pos.x()
-        self.clicked_y = pos.y()
+        self.clicked_x = int(pos.x())
+        self.clicked_y = int(pos.y())
 
     def calc_moved_pos(self):
         # そのままself.moveしてしまうと、ウィンドウ座標の0,0を中心にドラッグしてしまう。
