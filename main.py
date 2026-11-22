@@ -118,14 +118,42 @@ class PaintWidget(QWidget):
         painter.setPen(QPen(QColor("black"), 3))  # ペン色と太さの設定
 
         # 各状態の目の起点、終点を二重タプルで管理。
+        eye_margin = 10
+        eye_height = 10
+        eye_len = 9
+        close_eye_inset = 1
 
-        left_eye_pos = ((30, 30), (30, 39))
+        eye_left = self.center - eye_margin
+        eye_right = self.center + eye_margin
 
-        close_left_eye_pos = ((29, 34), (31, 34))
+        eye_top = self.center - eye_height
+        eye_bottom = eye_top + eye_len
 
-        right_eye_pos = ((50, 30), (50, 39))
+        left_eye_pos = ((eye_left, eye_top), (eye_left, eye_bottom))
 
-        close_right_eye_pos = ((49, 34), (51, 34))
+        close_left_eye_pos = (
+            (
+                eye_left - eye_len // 2 + close_eye_inset,
+                (eye_top + eye_bottom) // 2,
+            ),
+            (
+                eye_left + eye_len // 2 - close_eye_inset,
+                (eye_top + eye_bottom) // 2,
+            ),
+        )
+
+        right_eye_pos = ((eye_right, eye_top), (eye_right, eye_bottom))
+
+        close_right_eye_pos = (
+            (
+                eye_right - eye_len // 2 + close_eye_inset,
+                (eye_top + eye_bottom) // 2,
+            ),
+            (
+                eye_right + eye_len // 2 - close_eye_inset,
+                (eye_top + eye_bottom) // 2,
+            ),
+        )
 
         # 引数に応じて返すタプルを選択。
         if pos == "left":
