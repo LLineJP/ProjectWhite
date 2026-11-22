@@ -10,9 +10,16 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
     # 初期化メソッド。勝手に最初に実行される。コンストラクタ。
     def __init__(self):  # selfは作られたオブジェクト（インスタンス）自身を指す。
         super().__init__()
+
+        # キャラクター状態の定義
+        self.window_size = 80
+        self.margin = 0
+        self.char_size = self.window_size - self.margin * 2
+
         # 定義したクラスからインスタンスを作る。
-        self.paint_widget = PaintWidget()
+        self.paint_widget = PaintWidget(self.char_size, self.margin)
         self.animation_controller = AnimationController(self.paint_widget)
+
         # ウィンドウ系
         self.setWindowFlags(
             Qt.WindowType.WindowStaysOnTopHint  # 最前面固定
@@ -68,8 +75,11 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
 
 # 描画系のクラス定義
 class PaintWidget(QWidget):
-    def __init__(self):  # コンストラクタ。使う変数を定義したい。
+    def __init__(self, char_size, margin):  # コンストラクタ。使う変数を定義したい。
         super().__init__()
+
+        self.char_size = char_size
+        self.margin = margin
 
         self.is_open_left = True
         self.is_open_right = True
@@ -81,17 +91,21 @@ class PaintWidget(QWidget):
         painter = QPainter(self)  # painter初期化。同じ描画イベントにではこれを共有。
         # アンチエイリアスを有効に
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        self.draw_body(painter)
+        self.draw_body(painter, self.char_size)
         self.draw_eyes(painter, "left")
         self.draw_eyes(painter, "right")
 
-    def draw_body(self, painter):
+    def draw_body(self, painter, char_size):
 
-        starting_point = (  # 描画座標をタプルで定義
-            QPoint(40, 0),
-            QPoint(80, 40),
-            QPoint(40, 80),
-            QPoint(0, 40),
+        self.char_size = int(char_size)
+        self.char_half = int(char_size // 2)
+        self.center = int(self.height() // 2)
+
+        starting_point = (  # ひし形の頂点を田プrで管理
+            QPoint(self.center, self.margin),  # 上
+            QPoint(self.center + self.char_half, self.center),  # 右
+            QPoint(self.center, self.center + self.char_half),  # 下
+            QPoint(self.margin, self.center),  # 左
         )
 
         painter.setPen(QPen(QColor("black"), 1.5))  # ペン色と太さの設定
@@ -212,6 +226,8 @@ class AnimationController:
 app = QApplication(sys.argv)
 window = White()
 
-window.setFixedSize(80, 80)  # ウィンドウサイズを80px四方に固定。
+window.setFixedSize(
+    window.window_size, window.window_size
+)  # ウィンドウサイズを80px四方に固定。
 window.show()
 sys.exit(app.exec())  # イベントループの開始。
