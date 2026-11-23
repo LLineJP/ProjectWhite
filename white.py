@@ -1,0 +1,74 @@
+from PySide6.QtGui import Qt
+from PySide6.QtWidgets import QMainWindow
+
+from animation_controller import AnimationController
+from paint_widget import PaintWidget
+
+
+class White(QMainWindow):  # 関数やメソッドをまとめて分かりやすく（クラス）
+    # 初期化メソッド。勝手に最初に実行される。コンストラクタ。
+    def __init__(self):  # selfは作られたオブジェクト（インスタンス）自身を指す。
+        super().__init__()
+
+        # キャラクター状態の定義
+        self.window_size = 100
+        self.margin = 15
+        self.char_size = self.window_size - self.margin * 2
+
+        # 定義したクラスからインスタンスを作る。
+        self.paint_widget = PaintWidget(self.char_size, self.margin)
+        self.animation_controller = AnimationController(self.paint_widget)
+
+        # ウィンドウ系
+        self.setWindowFlags(
+            Qt.WindowType.WindowStaysOnTopHint  # 最前面固定
+            | Qt.WindowType.FramelessWindowHint  # タイトルバーを非表示
+        )
+        self.setFixedSize(self.window_size, self.window_size)  # ウィンドウサイズ固定
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)  # 背景透過
+
+        # 描画関連
+        self.setCentralWidget(self.paint_widget)  # インスタンスをウィンドウに配置する。
+
+    def mousePressEvent(self, event):
+        # Qtのマウス押下イベント処理をオーバーライドして、クリック座標を保存する。
+        # 11/22：後続の QWidget.move() が整数座標を要求するため、ここで整数化している。
+        # なお個別に整数化するため下のやつで整数化している。
+        pos = event.position()
+
+        # self.でインスタンス変数を宣言できる。同一のインスタンス内ならどこでも使える。
+        self.clicked_x = int(pos.x())
+        self.clicked_y = int(pos.y())
+
+    def calc_moved_pos(self):
+        # そのままself.moveしてしまうと、ウィンドウ座標の0,0を中心にドラッグしてしまう。
+        # だから、最初にクリックした位置を保存してその分だけ0,0から補正しないといけない。
+        # クリックした位置は0,0＋クリックした座標。
+        # だからドラッグして0,0を中心にドラッグしようとする前に-クリックした座標をして補正。
+        # これで最初にクリックした位置を中心としてドラッグできる
+        moved_x, moved_y = (
+            self.now_x - self.clicked_x,
+            self.now_y - self.clicked_y,
+        )
+        return moved_x, moved_y
+
+    # マウスが動いてるときスクリーン座標を保存する。
+    def mouseMoveEvent(self, event):
+        global_pos = event.globalPosition()
+
+        # メソッドを実行するには()が必要。無いと関数自体を引っ張ってくる。
+        self.now_x = global_pos.x()
+        self.now_y = global_pos.y()
+
+        # マウスがクリックされている=ドラッグ中だけ移動処理。
+        if event.buttons() & Qt.MouseButton.LeftButton:
+            # *を付けることでタプル（不変である複数の値をまとめて保持するデータ型）を展開できる。とっても便利。
+            self.move(*self.calc_moved_pos())
+
+    def keyPressEvent(self, event):  # ESCで閉じられるように。
+
+        # 押されてるキーを取得して、それとESCキーの定数を比較して一致したら閉じる。それ以外ならそのまま処理。
+        if event.key() == Qt.Key.Key_Escape:
+            self.close()
+        else:
+            super().keyPressEvent(event)
