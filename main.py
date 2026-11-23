@@ -298,7 +298,6 @@ class AnimationController:  # キャラクターのアニメーションタイ�
 app = QApplication(sys.argv)
 window = White()
 
-# ウィンドウサイズを80px四方に固定。
 window.setFixedSize(window.window_size, window.window_size)
 
 window.show()
