@@ -27,8 +27,8 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
             Qt.WindowType.WindowStaysOnTopHint  # 最前面固定
             | Qt.WindowType.FramelessWindowHint  # タイトルバーを非表示
         )
-
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+        self.setFixedSize(self.window_size, self.window_size)  # ウィンドウサイズ固定
+        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)  # 背景透過
 
         # 描画関連
         self.setCentralWidget(self.paint_widget)  # インスタンスをウィンドウに配置する。
@@ -297,8 +297,6 @@ class AnimationController:  # キャラクターのアニメーションタイ�
 # インスタンス生成
 app = QApplication(sys.argv)
 window = White()
-
-window.setFixedSize(window.window_size, window.window_size)
 
 window.show()
 
