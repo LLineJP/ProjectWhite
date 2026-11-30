@@ -2,6 +2,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMainWindow
 
 from animation_controller import AnimationController
+from input_window import InputWindow
 from paint_widget import PaintWidget
 
 
@@ -18,6 +19,7 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         # 定義したクラスからインスタンスを作る。
         self.paint_widget = PaintWidget(self.char_size, self.margin)
         self.animation_controller = AnimationController(self.paint_widget)
+        self.input_window = InputWindow()
 
         # ウィンドウ系
         self.setWindowFlags(
@@ -39,6 +41,9 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         # self.でインスタンス変数を宣言できる。同一のインスタンス内ならどこでも使える。
         self.clicked_x = int(pos.x())
         self.clicked_y = int(pos.y())
+
+        if event.button() == Qt.MouseButton.RightButton:
+            self.show_input_window()
 
     def calc_moved_pos(self):
         # そのままself.moveしてしまうと、ウィンドウ座標の0,0を中心にドラッグしてしまう。
@@ -72,3 +77,17 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
             self.close()
         else:
             super().keyPressEvent(event)
+
+    def show_input_window(self):
+        margin = 30
+
+        # ウィンドウを自分と中央揃え
+
+        window_x = self.pos().x() + (self.width() - self.input_window.window_width) // 2
+        # 上手い事余白を取ってウィンドウを上に表示
+        window_y = self.pos().y() - self.input_window.height() - margin
+
+        # ウィンドウを表示する前に移動。非表示でも移動できる。
+        self.input_window.move(window_x, window_y)
+
+        self.input_window.show()
