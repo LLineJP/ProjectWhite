@@ -3,6 +3,8 @@ from PySide6.QtWidgets import QMainWindow
 
 from animation_controller import AnimationController
 from input_window import InputWindow
+from message_controller import MessageController
+from output_window import OutputWindow
 from paint_widget import PaintWidget
 
 
@@ -20,6 +22,10 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         self.paint_widget = PaintWidget(self.char_size, self.margin)
         self.animation_controller = AnimationController(self.paint_widget)
         self.input_window = InputWindow()
+        self.output_window = OutputWindow()
+        self.message_controller = MessageController()
+
+        self.input_window.sended.connect(self.message_controller.message_handler)
 
         # ウィンドウ系
         self.setWindowFlags(
