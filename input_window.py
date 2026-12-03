@@ -33,6 +33,8 @@ class InputWindow(PySide6.QtWidgets.QWidget):
         # 送信時処理
         self.button.clicked.connect(self.handle_user_input)
 
+        self.textbox.returnPressed.connect(self.handle_user_input)
+
         self.setLayout(layout)  # レイアウトを反映
 
     def handle_user_input(self):
