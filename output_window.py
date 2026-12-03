@@ -8,9 +8,9 @@ class OutputWindow(PySide6.QtWidgets.QWidget):
         # 初期化
         super().__init__()
 
-        # サイズ宣言
-        self.window_width = 300
-        self.window_height = 60
+        # サイズ宣言（何かしらアウトプットの表示が対応されるまで一回解除中）
+        # self.window_width = 300
+        # self.window_height = 60
 
         # 最前面固定
         self.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
@@ -21,8 +21,8 @@ class OutputWindow(PySide6.QtWidgets.QWidget):
         # レイアウト宣言
         layout = PySide6.QtWidgets.QHBoxLayout()
 
-        # サイズ固定
-        self.setFixedSize(self.window_width, self.window_height)
+        # サイズ固定（何かしらアウトプットの表示が対応されるまで一回解除中）
+        # self.setFixedSize(self.window_width, self.window_height)
 
         # ラベル宣言
         self.label = PySide6.QtWidgets.QLabel(self)
