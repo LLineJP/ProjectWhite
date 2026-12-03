@@ -25,7 +25,13 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         self.output_window = OutputWindow()
         self.message_controller = MessageController()
 
-        self.input_window.sended.connect(self.message_controller.message_handler)
+        # inputとmessage_controllerをつなげる。
+        self.input_window.sended.connect(self.message_controller.send_to_worker)
+
+        # message_controllerとoutputをつなげる。
+        self.message_controller.returned_message.connect(
+            self.output_window.receive_message
+        )
 
         # ウィンドウ系
         self.setWindowFlags(

@@ -1,31 +1,43 @@
 import PySide6.QtWidgets
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Slot
 
 
 class OutputWindow(PySide6.QtWidgets.QWidget):
     def __init__(self):
-        super().__init__()  # 初期化
+
+        # 初期化
+        super().__init__()
 
         # サイズ宣言
         self.window_width = 300
         self.window_height = 60
 
-        # ウィンドウ系
-        self.setWindowFlags(
-            Qt.WindowType.WindowStaysOnTopHint  # 最前面固定
-        )
-        self.setWindowTitle("Project White output")  # ウィンドウ名変更
+        # 最前面固定
+        self.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
 
-        # 色々宣言
-        layout = PySide6.QtWidgets.QHBoxLayout()  # レイアウト宣言
+        # ウィンドウ名変更
+        self.setWindowTitle("Project White output")
 
-        self.setFixedSize(self.window_width, self.window_height)  # サイズ固定
+        # レイアウト宣言
+        layout = PySide6.QtWidgets.QHBoxLayout()
+
+        # サイズ固定
+        self.setFixedSize(self.window_width, self.window_height)
 
         # ラベル宣言
-        label = PySide6.QtWidgets.QLabel(self)
+        self.label = PySide6.QtWidgets.QLabel(self)
 
-        layout.addWidget(label)
+        # ラベルを配置
+        layout.addWidget(self.label)
 
         # ラベルに文字を指定
-        label.setText("")
-        self.setLayout(layout)  # レイアウトを反映
+        self.label.setText("")
+
+        # レイアウトを反映
+        self.setLayout(layout)
+
+    # 返信を受け取ってラベルに表示したい。
+    @Slot(str)
+    def receive_message(self, response):
+        self.label.setText(response)
+        self.show()

@@ -1,5 +1,5 @@
 import PySide6.QtWidgets
-from PySide6.QtCore import Qt, Signal, Slot
+from PySide6.QtCore import Qt, Signal
 
 
 class InputWindow(PySide6.QtWidgets.QWidget):
