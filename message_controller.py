@@ -1,3 +1,6 @@
+import urllib.error
+import urllib.request
+
 from ollama import chat
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 
@@ -34,6 +37,8 @@ class MessageController(QObject):
 
         self.worker.response_received.connect(self.receive_message)
 
+        self.worker.llm_error.connect(self.receive_message)
+
         self.llm_thread.start()  # 仕事を開始させる。
 
 
@@ -42,13 +47,28 @@ class Worker(QObject):
     # receive_messageとつながっている。
     response_received = Signal(str)
 
+    # LLMが応答なかった場合使うシグナル。
+    llm_error = Signal(str)
+
     def __init__(self):
         super().__init__()
+        self.ollama_url = "http://localhost:11434/"
 
     @Slot(str)
     def process_request(self, message):
-        self.response = send_llm(message)
-        self.response_received.emit(self.response)
+        if self.connection_check(self.ollama_url):
+            self.response = send_llm(message)
+            self.response_received.emit(self.response)
+        else:
+            self.llm_error.emit("URLError")
+
+    def connection_check(self, url):
+        try:
+            # timeoutを指定して接続（秒）
+            with urllib.request.urlopen(url, timeout=1):
+                return True
+        except urllib.error.URLError:
+            return False
 
 
 def send_llm(message):  # メッセージを送信し、返信を受け取る。
