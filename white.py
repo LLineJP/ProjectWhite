@@ -122,3 +122,7 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         # ウィンドウを移動。
         self.output_window.move(window_x, window_y)
         self.output_window.show()
+
+    def closeEvent(self, event):
+        self.input_window.close()
+        self.output_window.close()
