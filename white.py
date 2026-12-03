@@ -92,7 +92,7 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
             super().keyPressEvent(event)
 
     def show_input_window(self):
-        margin = 30
+        margin = 50
 
         # ウィンドウを自分と中央揃え
         window_x = self.pos().x() + (self.width() - self.input_window.window_width) // 2
@@ -106,7 +106,7 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         self.input_window.show()
 
     def show_output_window(self):
-        margin = 30
+        margin = 50
 
         # ウィンドウを自分と中央揃え
         window_x = (
