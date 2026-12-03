@@ -27,6 +27,7 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
 
         # inputとmessage_controllerをつなげる。
         self.input_window.sended.connect(self.message_controller.send_to_worker)
+        self.output_window.pls_show_me.connect(self.show_output_window)
 
         # message_controllerとoutputをつなげる。
         self.message_controller.returned_message.connect(
@@ -94,12 +95,30 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         margin = 30
 
         # ウィンドウを自分と中央揃え
-
         window_x = self.pos().x() + (self.width() - self.input_window.window_width) // 2
-        # 上手い事余白を取ってウィンドウを上に表示
-        window_y = self.pos().y() - self.input_window.height() - margin
+
+        # 上手い事余白を取ってウィンドウを下に表示
+        window_y = self.pos().y() + self.input_window.height() + margin
 
         # ウィンドウを表示する前に移動。非表示でも移動できる。
         self.input_window.move(window_x, window_y)
 
         self.input_window.show()
+
+    def show_output_window(self):
+        margin = 30
+
+        # ウィンドウを自分と中央揃え
+        window_x = (
+            self.pos().x() + (self.width() - self.output_window.window_width) // 2
+        )
+
+        # 上手い事余白を取ってウィンドウを上に表示
+        window_y = self.pos().y() - self.output_window.height() - margin
+
+        # ウィンドウを表示する前に移動。非表示でも移動できる。
+        self.output_window.move(window_x, window_y)
+
+        # ウィンドウを移動。
+        self.output_window.move(window_x, window_y)
+        self.output_window.show()

@@ -1,5 +1,5 @@
 import PySide6.QtWidgets
-from PySide6.QtCore import Qt, Slot
+from PySide6.QtCore import Qt, Signal, Slot
 
 
 class OutputWindow(PySide6.QtWidgets.QWidget):
@@ -9,8 +9,8 @@ class OutputWindow(PySide6.QtWidgets.QWidget):
         super().__init__()
 
         # サイズ宣言（何かしらアウトプットの表示が対応されるまで一回解除中）
-        # self.window_width = 300
-        # self.window_height = 60
+        self.window_width = 300
+        self.window_height = 60
 
         # 最前面固定
         self.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
@@ -22,7 +22,7 @@ class OutputWindow(PySide6.QtWidgets.QWidget):
         layout = PySide6.QtWidgets.QHBoxLayout()
 
         # サイズ固定（何かしらアウトプットの表示が対応されるまで一回解除中）
-        # self.setFixedSize(self.window_width, self.window_height)
+        self.setFixedSize(self.window_width, self.window_height)
 
         # ラベル宣言
         self.label = PySide6.QtWidgets.QLabel(self)
@@ -36,8 +36,10 @@ class OutputWindow(PySide6.QtWidgets.QWidget):
         # レイアウトを反映
         self.setLayout(layout)
 
+    pls_show_me = Signal()
+
     # 返信を受け取ってラベルに表示したい。
     @Slot(str)
     def receive_message(self, response):
         self.label.setText(response)
-        self.show()
+        self.pls_show_me.emit()
