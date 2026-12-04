@@ -4,11 +4,13 @@ import urllib.request
 from ollama import chat
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 
+llm_model = "hf.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive:Q4_K_M"
+
 
 class MessageController(QObject):
     # ワーカーに仕事を依頼するシグナル
     # process_requestとつながっている。
-    request_llm = Signal(str)
+    request_llm = Signal(list)
 
     # ワーカーから出力を受け取るシグナル
     # response_receivedとつながっている。
@@ -16,15 +18,22 @@ class MessageController(QObject):
 
     def __init__(self):
         super().__init__()  # 初期化
+        self.history_manager = HistoryManager()
         self.start_thread()
 
     @Slot(str)  # InputをWorkerに渡すメソッド
     def send_to_worker(self, message):
-        self.request_llm.emit(message)
+        history = self.history_manager.update_history(message, "user")
+        self.request_llm.emit(history)
 
     @Slot(str)  # Workerから受け取った返信をOutputに渡すメソッド。
     def receive_message(self, response):
+        self.history_manager.update_history(response, "assistant")
         self.returned_message.emit(response)
+
+    @Slot(str)
+    def receive_error(self, error):
+        self.returned_message.emit(error)
 
     def start_thread(self):
         self.llm_thread = QThread()  # スレッド（本体とは別の作業場所）を作る
@@ -37,9 +46,26 @@ class MessageController(QObject):
 
         self.worker.response_received.connect(self.receive_message)
 
-        self.worker.llm_error.connect(self.receive_message)
+        self.worker.llm_error.connect(self.receive_error)
 
         self.llm_thread.start()  # 仕事を開始させる。
+
+
+class HistoryManager:
+    def __init__(self):
+        self.history: list[dict] = []
+        self.max_history = 20
+
+    def create_message(self, message, role):
+        response = {"role": role, "content": message}
+        return response
+
+    def update_history(self, message, role):
+        self.history.append(self.create_message(message, role))
+
+        if len(self.history) > self.max_history:
+            self.history.pop(0)
+        return self.history
 
 
 class Worker(QObject):
@@ -54,10 +80,10 @@ class Worker(QObject):
         super().__init__()
         self.ollama_url = "http://localhost:11434/"
 
-    @Slot(str)
-    def process_request(self, message):
+    @Slot(list)
+    def process_request(self, history):
         if self.connection_check(self.ollama_url):
-            self.response = send_llm(message)
+            self.response = generate_response(history)
             self.response_received.emit(self.response)
         else:
             self.llm_error.emit("URLError")
@@ -71,15 +97,6 @@ class Worker(QObject):
             return False
 
 
-def send_llm(message):  # メッセージを送信し、返信を受け取る。
-
-    response = chat(
-        model="hf.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive:Q4_K_M",
-        messages=[
-            {
-                "role": "user",
-                "content": message,
-            },
-        ],
-    )
+def generate_response(history):  # メッセージを送信し、返信を受け取る。
+    response = chat(model=llm_model, messages=history)
     return response.message.content
