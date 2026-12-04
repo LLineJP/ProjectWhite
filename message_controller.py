@@ -16,7 +16,7 @@ class MessageController(QObject):
     # response_receivedとつながっている。
     returned_message = Signal(str)
 
-    returned_chunk = Signal(str, bool)
+    returned_chunk = Signal(str)
 
     is_thinking = Signal(bool)
 
@@ -62,7 +62,9 @@ class MessageController(QObject):
 
         self.worker.llm_error.connect(self.receive_error)
 
-        self.worker.chunk_received.connect(self.returned_chunk)
+        self.worker.chunk_received.connect(self.receive_chunk)
+
+        self.worker.response_received.connect(self.receive_message)
 
         self.llm_thread.start()  # 仕事を開始させる。
 
@@ -96,7 +98,7 @@ class Worker(QObject):
     # receive_messageとつながっている。
     response_received = Signal(str)
 
-    chunk_received = Signal(str, bool)
+    chunk_received = Signal(str)
 
     # LLMが応答なかった場合使うシグナル。
     llm_error = Signal(str)
@@ -109,12 +111,9 @@ class Worker(QObject):
     def process_request(self, history):
         if self.connection_check(self.ollama_url):
             response: list = []
-            for index, chunk in enumerate(generate_response(history)):
+            for chunk in generate_response(history):
                 response.append(chunk)
-                if index == 0:
-                    self.chunk_received.emit(chunk, True)
-                else:
-                    self.chunk_received.emit(chunk, False)
+                self.chunk_received.emit(chunk)
 
             self.response_received.emit("".join(response))
         else:

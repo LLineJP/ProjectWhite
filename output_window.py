@@ -57,6 +57,6 @@ class OutputWindow(PySide6.QtWidgets.QWidget):
         if self.is_first_output and chunk.strip():
             self.label.clear()
             self.is_first_output = False
+            self.pls_show_me.emit()
 
         self.label.setText(self.label.text() + chunk)
-        self.pls_show_me.emit()
