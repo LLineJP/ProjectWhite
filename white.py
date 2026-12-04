@@ -33,6 +33,7 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         self.message_controller.returned_message.connect(
             self.output_window.receive_message
         )
+        self.message_controller.returned_chunk.connect(self.output_window.receive_chunk)
 
         # ウィンドウ系
         self.setWindowFlags(

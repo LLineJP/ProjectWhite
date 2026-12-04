@@ -16,6 +16,8 @@ class MessageController(QObject):
     # response_receivedとつながっている。
     returned_message = Signal(str)
 
+    returned_chunk = Signal(str, bool)
+
     def __init__(self):
         super().__init__()  # 初期化
         self.history_manager = HistoryManager()
@@ -35,6 +37,10 @@ class MessageController(QObject):
     def receive_error(self, error):
         self.returned_message.emit(error)
 
+    @Slot(str, bool)
+    def receive_chunk(self, chunk, is_first_chunk):
+        self.returned_chunk.emit(chunk, True)
+
     def start_thread(self):
         self.llm_thread = QThread()  # スレッド（本体とは別の作業場所）を作る
         self.worker = Worker()  # スレッドでやる仕事を決める。
@@ -47,6 +53,8 @@ class MessageController(QObject):
         self.worker.response_received.connect(self.receive_message)
 
         self.worker.llm_error.connect(self.receive_error)
+
+        self.worker.chunk_received.connect(self.returned_chunk)
 
         self.llm_thread.start()  # 仕事を開始させる。
 
@@ -73,6 +81,8 @@ class Worker(QObject):
     # receive_messageとつながっている。
     response_received = Signal(str)
 
+    chunk_received = Signal(str, bool)
+
     # LLMが応答なかった場合使うシグナル。
     llm_error = Signal(str)
 
@@ -83,8 +93,15 @@ class Worker(QObject):
     @Slot(list)
     def process_request(self, history):
         if self.connection_check(self.ollama_url):
-            self.response = generate_response(history)
-            self.response_received.emit(self.response)
+            response: list = []
+            for index, chunk in enumerate(generate_response(history)):
+                response.append(chunk)
+                if index == 0:
+                    self.chunk_received.emit(chunk, True)
+                else:
+                    self.chunk_received.emit(chunk, False)
+
+            self.response_received.emit("".join(response))
         else:
             self.llm_error.emit("URLError")
 
@@ -97,6 +114,8 @@ class Worker(QObject):
             return False
 
 
-def generate_response(history):  # メッセージを送信し、返信を受け取る。
-    response = chat(model=llm_model, messages=history)
-    return response.message.content
+def generate_response(history):  # historyを送信し返答を受け取る。
+    response = chat(model=llm_model, messages=history, stream=True)
+    # 返答を順番（ストリーミング）に受け取る。
+    for chunk in response:
+        yield chunk.message.content

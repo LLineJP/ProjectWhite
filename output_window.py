@@ -22,7 +22,7 @@ class OutputWindow(PySide6.QtWidgets.QWidget):
         layout = PySide6.QtWidgets.QHBoxLayout()
 
         # サイズ固定（何かしらアウトプットの表示が対応されるまで一回解除中）
-        self.setFixedSize(self.window_width, self.window_height)
+        # self.setFixedSize(self.window_width, self.window_height)
 
         # ラベル宣言
         self.label = PySide6.QtWidgets.QLabel(self)
@@ -42,4 +42,14 @@ class OutputWindow(PySide6.QtWidgets.QWidget):
     @Slot(str)
     def receive_message(self, response):
         self.label.setText(response)
+        self.pls_show_me.emit()
+
+    @Slot(
+        str,  # チャンク
+        bool,  # 最初のチャンクかどうか
+    )
+    def receive_chunk(self, chunk, is_first_chunk):
+        if is_first_chunk:
+            self.label.clear()
+        self.label.setText(self.label.text() + chunk)
         self.pls_show_me.emit()
