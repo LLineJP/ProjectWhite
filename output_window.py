@@ -8,6 +8,8 @@ class OutputWindow(PySide6.QtWidgets.QWidget):
         # 初期化
         super().__init__()
 
+        self.is_first_output = False
+
         # サイズ宣言（何かしらアウトプットの表示が対応されるまで一回解除中）
         self.window_width = 300
         self.window_height = 60
@@ -41,15 +43,20 @@ class OutputWindow(PySide6.QtWidgets.QWidget):
     # 返信を受け取ってラベルに表示したい。
     @Slot(str)
     def receive_message(self, response):
+        self.is_first_output = True
         self.label.setText(response)
         self.pls_show_me.emit()
 
-    @Slot(
-        str,  # チャンク
-        bool,  # 最初のチャンクかどうか
-    )
-    def receive_chunk(self, chunk, is_first_chunk):
-        if is_first_chunk:
+    @Slot()
+    def new_message_started(self):
+        self.is_first_output = True
+
+    @Slot(str)
+    # LLMが空文字を送ってきたとき、それを除外し最初のチャンクでラベルをクリア
+    def receive_chunk(self, chunk):
+        if self.is_first_output and chunk.strip():
             self.label.clear()
+            self.is_first_output = False
+
         self.label.setText(self.label.text() + chunk)
         self.pls_show_me.emit()

@@ -37,6 +37,8 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
 
         self.message_controller.is_thinking.connect(self.input_window.thinking)
 
+        self.message_controller.new_message_started.connect(self.output_window.new_message_started)
+
         # ウィンドウ系
         self.setWindowFlags(
             Qt.WindowType.WindowStaysOnTopHint  # 最前面固定

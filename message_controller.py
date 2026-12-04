@@ -20,6 +20,8 @@ class MessageController(QObject):
 
     is_thinking = Signal(bool)
 
+    new_message_started = Signal()
+
     def __init__(self):
         super().__init__()  # 初期化
         self.history_manager = HistoryManager()
@@ -32,6 +34,7 @@ class MessageController(QObject):
         history = self.history_manager.update_history(message, "user")
         self.request_llm.emit(history)
         self.is_thinking.emit(True)
+        self.new_message_started.emit()
 
     @Slot(str)  # Workerから受け取った返信をOutputに渡すメソッド。
     def receive_message(self, response):
@@ -44,9 +47,9 @@ class MessageController(QObject):
         self.returned_message.emit(error)
         self.is_thinking.emit(False)
 
-    @Slot(str, bool)
-    def receive_chunk(self, chunk, is_first_chunk):
-        self.returned_chunk.emit(chunk, True)
+    @Slot(str)
+    def receive_chunk(self, chunk):
+        self.returned_chunk.emit(chunk)
 
     def start_thread(self):
         self.llm_thread = QThread()  # スレッド（本体とは別の作業場所）を作る
@@ -56,8 +59,6 @@ class MessageController(QObject):
 
         # いっぱいコネクト
         self.request_llm.connect(self.worker.process_request)
-
-        self.worker.response_received.connect(self.receive_message)
 
         self.worker.llm_error.connect(self.receive_error)
 
