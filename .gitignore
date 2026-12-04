@@ -2,7 +2,4 @@
 __pycache__/
 *.pyc
 .env
-diary.txt
-main.py.backup
-AGENTS.md
 docs/
