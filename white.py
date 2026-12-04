@@ -35,6 +35,8 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         )
         self.message_controller.returned_chunk.connect(self.output_window.receive_chunk)
 
+        self.message_controller.is_thinking.connect(self.input_window.thinking)
+
         # ウィンドウ系
         self.setWindowFlags(
             Qt.WindowType.WindowStaysOnTopHint  # 最前面固定

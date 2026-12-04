@@ -18,6 +18,8 @@ class MessageController(QObject):
 
     returned_chunk = Signal(str, bool)
 
+    is_thinking = Signal(bool)
+
     def __init__(self):
         super().__init__()  # 初期化
         self.history_manager = HistoryManager()
@@ -27,15 +29,18 @@ class MessageController(QObject):
     def send_to_worker(self, message):
         history = self.history_manager.update_history(message, "user")
         self.request_llm.emit(history)
+        self.is_thinking.emit(True)
 
     @Slot(str)  # Workerから受け取った返信をOutputに渡すメソッド。
     def receive_message(self, response):
         self.history_manager.update_history(response, "assistant")
         self.returned_message.emit(response)
+        self.is_thinking.emit(False)
 
     @Slot(str)
     def receive_error(self, error):
         self.returned_message.emit(error)
+        self.is_thinking.emit(False)
 
     @Slot(str, bool)
     def receive_chunk(self, chunk, is_first_chunk):

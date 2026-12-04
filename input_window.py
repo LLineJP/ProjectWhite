@@ -1,5 +1,5 @@
 import PySide6.QtWidgets
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, Slot
 
 
 class InputWindow(PySide6.QtWidgets.QWidget):
@@ -42,6 +42,13 @@ class InputWindow(PySide6.QtWidgets.QWidget):
         self.input_text = self.textbox.text()  # 入力保持
         self.sended.emit(self.input_text)  # エミット（スロットを発火）
         self.textbox.clear()  # 入力クリア
+
+    @Slot(bool)
+    def thinking(self, is_thinking):
+        if is_thinking:
+            self.textbox.setPlaceholderText("Thinking...")
+        else:
+            self.textbox.setPlaceholderText("Enter Text...")
 
     # シグナル宣言。シグナルは通知そのもの。
     sended = Signal(str)
