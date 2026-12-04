@@ -27,6 +27,8 @@ class MessageController(QObject):
 
     @Slot(str)  # InputをWorkerに渡すメソッド
     def send_to_worker(self, message):
+        if self.command_helper(message):
+            return
         history = self.history_manager.update_history(message, "user")
         self.request_llm.emit(history)
         self.is_thinking.emit(True)
@@ -62,6 +64,13 @@ class MessageController(QObject):
         self.worker.chunk_received.connect(self.returned_chunk)
 
         self.llm_thread.start()  # 仕事を開始させる。
+
+    def command_helper(self, message):
+        if message == "/forget":
+            self.history_manager.history = []
+            return True
+
+        return False
 
 
 class HistoryManager:
