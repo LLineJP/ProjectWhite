@@ -129,6 +129,20 @@ def generate_response(history):  # historyを送信し返答を受け取る。
     for chunk in response:
         yield chunk.message.content
 
+
 def format_message(message, role):
     response = {"role": role, "content": message}
     return response
+
+
+def generate_sammury(history):
+    wording = "以下の文章を要約してください。"
+    pls_make_sammury = [format_message(wording, "system")]
+    pls_make_sammury.extend(history)
+
+    sammury = chat(
+        model=llm_model,
+        messages=pls_make_sammury,
+        options={"num_predict": 500, "temperature": 0.2},
+    )
+    return sammury.message.content
