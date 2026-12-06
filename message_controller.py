@@ -81,13 +81,8 @@ class HistoryManager:
         self.history: list[dict] = []
         self.max_history = 20
 
-    def create_message(self, message, role):
-        response = {"role": role, "content": message}
-        return response
-
     def update_history(self, message, role):
-        self.history.append(self.create_message(message, role))
-
+        self.history.append(format_message(message, role))
         if len(self.history) > self.max_history:
             self.history.pop(0)
         return self.history
@@ -133,3 +128,7 @@ def generate_response(history):  # historyを送信し返答を受け取る。
     # 返答を順番（ストリーミング）に受け取る。
     for chunk in response:
         yield chunk.message.content
+
+def format_message(message, role):
+    response = {"role": role, "content": message}
+    return response
