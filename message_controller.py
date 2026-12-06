@@ -1,10 +1,14 @@
+import os
+import subprocess
 import urllib.error
 import urllib.request
 
 from ollama import chat
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 
-llm_model = "hf.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive:Q4_K_M"
+# llm_model = "hf.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive:Q4_K_M"
+llm_model = "qwen3.5:4b"
+ollama_path = os.path.expandvars(r"%LOCALAPPDATA%\Programs\Ollama\ollama.exe")
 
 
 class MessageController(QObject):
@@ -21,6 +25,8 @@ class MessageController(QObject):
     is_thinking = Signal(bool)
 
     new_message_started = Signal()
+
+    request_summary = Signal(list)
 
     def __init__(self):
         super().__init__()  # 初期化
@@ -51,46 +57,89 @@ class MessageController(QObject):
     def receive_chunk(self, chunk):
         self.returned_chunk.emit(chunk)
 
+    @Slot(list)
+    def receive_summary_request(self, history):
+        self.request_summary.emit(history)
+
+    @Slot(str)
+    def receive_summary(self, summary):
+        self.history_manager.apply_summary(summary)
+
+    # TODO スレッドの安全な終了を実装する。
     def start_thread(self):
         self.llm_thread = QThread()  # スレッド（本体とは別の作業場所）を作る
-        self.sammury_thread = QThread()
+        self.summary_thread = QThread()
 
         self.worker = Worker()  # スレッドでやる仕事を決める。
-        self.sammury_maker = SammuryMaker()
+        self.summary_maker = SummaryMaker()
 
         self.worker.moveToThread(self.llm_thread)  # ワーカーを仕事場に移動
-        self.sammury_maker.moveToThread(self.sammury_thread)
+        self.summary_maker.moveToThread(self.summary_thread)
 
         # いっぱいコネクト
         self.request_llm.connect(self.worker.process_request)
 
         self.worker.llm_error.connect(self.receive_error)
 
+        self.summary_maker.llm_error.connect(self.receive_error)
+
         self.worker.chunk_received.connect(self.receive_chunk)
 
         self.worker.response_received.connect(self.receive_message)
 
+        self.history_manager.summarize_this.connect(self.receive_summary_request)
+
+        self.request_summary.connect(self.summary_maker.summarize_request)
+
+        self.summary_maker.summarize_done.connect(self.receive_summary)
+
         self.llm_thread.start()  # 仕事を開始させる。
-        self.sammury_thread.start()
+        self.summary_thread.start()
 
     def command_helper(self, message):
         if message == "/forget":
             self.history_manager.history = []
             return True
 
+        elif message == "/history":
+            print(["It's history:"] + self.history_manager.history)
+            return True
+
+        elif message == "/compact":
+            self.history_manager.summarize_this.emit(self.history_manager.history)
+            print("Summarized!")
+            return True
+
+        elif message == "/ollama":
+            subprocess.Popen(
+                [ollama_path, "serve"], creationflags=subprocess.CREATE_NO_WINDOW
+            )
+            print("Launced Ollama!")
+            return True
+
         return False
 
 
-class HistoryManager:
+class HistoryManager(QObject):
+    summarize_this = Signal(list)
+
     def __init__(self):
+        super().__init__()
         self.history: list[dict] = []
         self.max_history = 20
+        # TODO後で直近の履歴N個を要約の対象外とし、文章を詳細に保持
+        self.recent_history_count = 4
 
     def update_history(self, message, role):
         self.history.append(format_message(message, role))
         if len(self.history) > self.max_history:
-            self.history.pop(0)
+            self.summarize_this.emit(self.history)
         return self.history
+
+    def apply_summary(self, summary):
+        print(["before: "] + self.history)  # debug
+        self.history = [format_message(summary, "user")]
+        print(["after: "] + self.history)  # debug
 
 
 class Worker(QObject):
@@ -127,13 +176,38 @@ class Worker(QObject):
         except urllib.error.URLError:
             return False
 
-class SammuryMaker(QObject):
-    pass
+
+class SummaryMaker(QObject):
+    summarize_done = Signal(str)
+    llm_error = Signal(str)
+
+    def __init__(self):
+        super().__init__()
+        self.ollama_url = "http://localhost:11434/"
+
+    @Slot(list)
+    def summarize_request(self, history):
+        print(["summarize_request"] + history)
+        if self.connection_check(self.ollama_url):
+            summary = generate_summary(history)  # TODO 例外処理を実装
+            self.summarize_done.emit(summary)
+        else:
+            self.llm_error.emit("URLError")
+
+    def connection_check(self, url):
+        try:
+            # timeoutを指定して接続（秒）
+            with urllib.request.urlopen(url, timeout=1):
+                return True
+        except urllib.error.URLError:
+            return False
+
 
 def generate_response(history):  # historyを送信し返答を受け取る。
-    response = chat(model=llm_model, messages=history, stream=True)
+    response = chat(model=llm_model, messages=history, think=False, stream=True)
     # 返答を順番（ストリーミング）に受け取る。
     for chunk in response:
+        print(repr(chunk.message))
         yield chunk.message.content
 
 
@@ -142,14 +216,21 @@ def format_message(message, role):
     return response
 
 
-def generate_sammury(history):
-    wording = "以下の文章を要約してください。"
-    pls_make_sammury = [format_message(wording, "system")]
-    pls_make_sammury.extend(history)
-
-    sammury = chat(
+def generate_summary(history):
+    transcript = "\n".join(
+        f"{m['role']}: {m['content']}" for m in history if m["content"]
+    )
+    wording = (
+        f"以下は会話履歴です。\n\n{transcript}\n\n"
+        "上の会話の重要な情報を日本語で要約してください。要約本文だけを出力してください。"
+    )
+    pls_make_summary = [format_message(wording, "user")]
+    # 以降(chat の呼び出し)はそのまま
+    summary = chat(
         model=llm_model,
-        messages=pls_make_sammury,
+        messages=pls_make_summary,
+        think=False,
         options={"num_predict": 500, "temperature": 0.2},
     )
-    return sammury.message.content
+    print(repr(summary))  # debug
+    return summary.message.content

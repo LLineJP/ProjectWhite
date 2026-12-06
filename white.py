@@ -37,7 +37,9 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
 
         self.message_controller.is_thinking.connect(self.input_window.thinking)
 
-        self.message_controller.new_message_started.connect(self.output_window.new_message_started)
+        self.message_controller.new_message_started.connect(
+            self.output_window.new_message_started
+        )
 
         # ウィンドウ系
         self.setWindowFlags(
@@ -110,7 +112,7 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
 
         self.input_window.show()
 
-    def show_output_window(self):
+    def show_output_window(self):  # TODO: バグってるんで後で直す。
         margin = 50
 
         # ウィンドウを自分と中央揃え
@@ -125,7 +127,7 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         self.output_window.move(window_x, window_y)
 
         # ウィンドウを移動。
-        self.output_window.move(window_x, window_y)
+        # self.output_window.move(window_x, window_y)
         self.output_window.show()
 
     def closeEvent(self, event):
