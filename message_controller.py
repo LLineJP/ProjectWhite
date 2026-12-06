@@ -53,9 +53,13 @@ class MessageController(QObject):
 
     def start_thread(self):
         self.llm_thread = QThread()  # スレッド（本体とは別の作業場所）を作る
+        self.sammury_thread = QThread()
+
         self.worker = Worker()  # スレッドでやる仕事を決める。
+        self.sammury_maker = SammuryMaker()
 
         self.worker.moveToThread(self.llm_thread)  # ワーカーを仕事場に移動
+        self.sammury_maker.moveToThread(self.sammury_thread)
 
         # いっぱいコネクト
         self.request_llm.connect(self.worker.process_request)
@@ -67,6 +71,7 @@ class MessageController(QObject):
         self.worker.response_received.connect(self.receive_message)
 
         self.llm_thread.start()  # 仕事を開始させる。
+        self.sammury_thread.start()
 
     def command_helper(self, message):
         if message == "/forget":
@@ -122,6 +127,8 @@ class Worker(QObject):
         except urllib.error.URLError:
             return False
 
+class SammuryMaker(QObject):
+    pass
 
 def generate_response(history):  # historyを送信し返答を受け取る。
     response = chat(model=llm_model, messages=history, stream=True)
