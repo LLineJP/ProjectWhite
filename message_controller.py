@@ -210,7 +210,9 @@ class SummaryMaker(QObject):
 
 
 def generate_response(history):  # historyを送信し返答を受け取る。
-    response = chat(model=llm_model, messages=history, think=False, stream=True)
+    response = chat(
+        model=llm_model, messages=history, think=False, stream=True, keep_alive=0
+    )
     # 返答を順番（ストリーミング）に受け取る。
     for chunk in response:
         print(repr(chunk.message))
@@ -237,6 +239,7 @@ def generate_summary(history):
         messages=pls_make_summary,
         think=False,
         options={"num_predict": 500, "temperature": 0.2},
+        keep_alive=0,
     )
     print(repr(summary))  # debug
     return summary.message.content
