@@ -1,11 +1,11 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMainWindow
 
-from animation_controller import AnimationController
-from input_window import InputWindow
-from message_controller import MessageController
-from output_window import OutputWindow
-from paint_widget import PaintWidget
+from controllers.animation_controller import AnimationController
+from controllers.message_controller import MessageController
+from widgets.paint_widget import PaintWidget
+from windows.input_window import InputWindow
+from windows.output_window import OutputWindow
 
 
 class White(QMainWindow):  # 関数やメソッドをまとめて分かりやすく（クラス）
