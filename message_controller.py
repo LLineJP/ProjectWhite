@@ -173,7 +173,7 @@ class Worker(QObject):
 
             self.response_received.emit("".join(response))
         else:
-            self.llm_error.emit(reason)
+            self.llm_error.emit(str(reason))
 
 
 class SummaryMaker(QObject):
@@ -191,7 +191,7 @@ class SummaryMaker(QObject):
             summary = generate_summary(history)  # TODO 例外処理を実装
             self.summarize_done.emit(summary)
         else:
-            self.llm_error.emit(reason)
+            self.llm_error.emit(str(reason))
 
 
 def generate_response(history):  # historyを送信し返答を受け取る。
@@ -234,11 +234,11 @@ def connection_check(url):
     try:
         with urllib.request.urlopen(url, timeout=1):
             return (True, None)
-    except urllib.error.URLError:
-        return (False, "URLError")
-    except ConnectionError:
-        return (False, "ConnectionError")
-    except TimeoutError:
-        return (False, "TimeoutError")
-    except ValueError:
-        return (False, "ValueError")
+    except urllib.error.URLError as e:
+        return (False, e)
+    except ConnectionError as e:
+        return (False, e)
+    except TimeoutError as e:
+        return (False, e)
+    except ValueError as e:
+        return (False, e)
