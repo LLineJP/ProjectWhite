@@ -6,8 +6,8 @@ import urllib.request
 from ollama import chat
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 
-# llm_model = "hf.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive:Q4_K_M"
-llm_model = "qwen3.5:4b"
+llm_model = "hf.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive:Q4_K_M"
+# llm_model = "qwen3.5:4b"
 ollama_path = os.path.expandvars(r"%LOCALAPPDATA%\Programs\Ollama\ollama.exe")
 
 
@@ -118,6 +118,12 @@ class MessageController(QObject):
             return True
 
         return False
+
+    def cleanup(self):
+        self.llm_thread.quit()
+        self.summary_thread.quit()
+        self.llm_thread.wait()
+        self.summary_thread.wait()
 
 
 class HistoryManager(QObject):
