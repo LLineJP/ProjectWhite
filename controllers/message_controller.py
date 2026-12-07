@@ -2,6 +2,7 @@ import os
 import subprocess
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 from ollama import chat
 from PySide6.QtCore import QObject, QThread, Signal, Slot
@@ -136,6 +137,9 @@ class HistoryManager(QObject):
         # TODO後で直近の履歴N個を要約の対象外とし、文章を詳細に保持
         self.recent_history_count = 4
 
+        self.persona = Path("persona.md").read_text(encoding="utf-8")
+        self.apply_persona(self.history)
+
     def update_history(self, message, role):
         self.history.append(format_message(message, role))
         if len(self.history) > self.max_history:
@@ -145,7 +149,11 @@ class HistoryManager(QObject):
     def apply_summary(self, summary):
         print(["before: "] + self.history)  # debug
         self.history = [format_message(summary, "user")]
+        self.apply_persona(self.history)
         print(["after: "] + self.history)  # debug
+
+    def apply_persona(self, history):
+        history.insert(0, format_message(self.persona, "system"))
 
 
 class Worker(QObject):
@@ -199,7 +207,7 @@ class SummaryMaker(QObject):
 
 def generate_response(history):  # historyを送信し返答を受け取る。
     response = chat(
-        model=llm_model, messages=history, think=False, stream=True, keep_alive=0
+        model=llm_model, messages=history, think=False, stream=True, keep_alive="30s"
     )
     # 返答を順番（ストリーミング）に受け取る。
     for chunk in response:
