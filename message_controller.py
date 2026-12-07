@@ -164,7 +164,8 @@ class Worker(QObject):
 
     @Slot(list)
     def process_request(self, history):
-        if self.connection_check(self.ollama_url):
+        is_connected, reason = connection_check(self.ollama_url)
+        if is_connected:
             response: list = []
             for chunk in generate_response(history):
                 response.append(chunk)
@@ -172,15 +173,7 @@ class Worker(QObject):
 
             self.response_received.emit("".join(response))
         else:
-            self.llm_error.emit("URLError")
-
-    def connection_check(self, url):
-        try:
-            # timeoutを指定して接続（秒）
-            with urllib.request.urlopen(url, timeout=1):
-                return True
-        except urllib.error.URLError:
-            return False
+            self.llm_error.emit(reason)
 
 
 class SummaryMaker(QObject):
@@ -193,20 +186,12 @@ class SummaryMaker(QObject):
 
     @Slot(list)
     def summarize_request(self, history):
-        print(["summarize_request"] + history)
-        if self.connection_check(self.ollama_url):
+        is_connected, reason = connection_check(self.ollama_url)
+        if is_connected:
             summary = generate_summary(history)  # TODO 例外処理を実装
             self.summarize_done.emit(summary)
         else:
-            self.llm_error.emit("URLError")
-
-    def connection_check(self, url):
-        try:
-            # timeoutを指定して接続（秒）
-            with urllib.request.urlopen(url, timeout=1):
-                return True
-        except urllib.error.URLError:
-            return False
+            self.llm_error.emit(reason)
 
 
 def generate_response(history):  # historyを送信し返答を受け取る。
@@ -243,3 +228,17 @@ def generate_summary(history):
     )
     print(repr(summary))  # debug
     return summary.message.content
+
+
+def connection_check(url):
+    try:
+        with urllib.request.urlopen(url, timeout=1):
+            return (True, None)
+    except urllib.error.URLError:
+        return (False, "URLError")
+    except ConnectionError:
+        return (False, "ConnectionError")
+    except TimeoutError:
+        return (False, "TimeoutError")
+    except ValueError:
+        return (False, "ValueError")
