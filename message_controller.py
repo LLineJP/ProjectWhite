@@ -167,11 +167,14 @@ class Worker(QObject):
         is_connected, reason = connection_check(self.ollama_url)
         if is_connected:
             response: list = []
-            for chunk in generate_response(history):
-                response.append(chunk)
-                self.chunk_received.emit(chunk)
+            try:
+                for chunk in generate_response(history):
+                    response.append(chunk)
+                    self.chunk_received.emit(chunk)
 
-            self.response_received.emit("".join(response))
+                self.response_received.emit("".join(response))
+            except Exception as e:  # noqa: BLE001 TODO:捕捉範囲が広すぎるという警告を一時的に抑えている。
+                self.llm_error.emit(str(e))
         else:
             self.llm_error.emit(str(reason))
 
