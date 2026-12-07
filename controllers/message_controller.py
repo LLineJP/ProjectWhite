@@ -134,10 +134,12 @@ class HistoryManager(QObject):
         super().__init__()
         self.history: list[dict] = []
         self.max_history = 20
-        # TODO後で直近の履歴N個を要約の対象外とし、文章を詳細に保持
+        # TODO 後で直近の履歴N個を要約の対象外とし、文章を詳細に保持
         self.recent_history_count = 4
+        self.persona_path = Path("persona.md")
 
-        self.persona = Path("persona.md").read_text(encoding="utf-8")
+        self.persona_path.touch()  # persona.mdが無いとき用に作っておく。別にあってもエラーにならない。
+        self.persona = self.persona_path.read_text(encoding="utf-8")
         self.apply_persona(self.history)
 
     def update_history(self, message, role):
