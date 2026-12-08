@@ -11,6 +11,8 @@ llm_model = "hf.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive:Q4_K_M"
 # llm_model = "qwen3.5:4b"
 ollama_path = os.path.expandvars(r"%LOCALAPPDATA%\Programs\Ollama\ollama.exe")
 
+keep_alive = "1m"
+
 
 class MessageController(QObject):
     # ワーカーに仕事を依頼するシグナル
@@ -209,7 +211,11 @@ class SummaryMaker(QObject):
 
 def generate_response(history):  # historyを送信し返答を受け取る。
     response = chat(
-        model=llm_model, messages=history, think=False, stream=True, keep_alive="30s"
+        model=llm_model,
+        messages=history,
+        think=False,
+        stream=True,
+        keep_alive=keep_alive,
     )
     # 返答を順番（ストリーミング）に受け取る。
     for chunk in response:
