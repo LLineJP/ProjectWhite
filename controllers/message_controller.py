@@ -100,20 +100,20 @@ class MessageController(QObject):
         self.summary_thread.start()
 
     def command_helper(self, message):
-        if message == "/forget":
+        if message.startswith("/forget"):
             self.history_manager.history = []
             return True
 
-        elif message == "/history":
+        elif message.startswith("/history"):
             print(["It's history:"] + self.history_manager.history)
             return True
 
-        elif message == "/compact":
+        elif message.startswith("/compact"):
             self.history_manager.summarize_this.emit(self.history_manager.history)
             print("Summarized!")
             return True
 
-        elif message == "/ollama":
+        elif message.startswith("/ollama"):
             subprocess.Popen(
                 [ollama_path, "serve"], creationflags=subprocess.CREATE_NO_WINDOW
             )
