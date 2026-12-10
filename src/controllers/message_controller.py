@@ -77,7 +77,7 @@ class MessageController(QObject):
 
     def setup_workers(self):
         self.gen_workers()
-        self.connect()
+        self.connects()
         self.move_threads()
         self.start_threads()
 
