@@ -131,6 +131,10 @@ class MessageController(QObject):
             print("Launced Ollama!")
             return True
 
+        elif message.startswith("/remember"):
+            self.request_summary.emit(self.history_manager.history)
+            return True
+
         return False
 
     def cleanup(self):
