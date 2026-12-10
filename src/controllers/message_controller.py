@@ -37,7 +37,6 @@ class MessageController(QObject):
         self.summary_thread = QThread()
 
         self.setup_workers()
-        self.connects()
 
     @Slot(str)  # 入力を受け取り、コマンドを確認、履歴に追加しWorkerへ。
     def send_to_worker(self, message):
@@ -78,6 +77,7 @@ class MessageController(QObject):
 
     def setup_workers(self):
         self.gen_workers()
+        self.connect()
         self.move_threads()
         self.start_threads()
 
