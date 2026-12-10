@@ -2,7 +2,7 @@ import sys
 
 from PySide6.QtWidgets import QApplication
 
-from windows.white import White
+from src.windows.white import White
 
 
 def main():
