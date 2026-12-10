@@ -69,6 +69,11 @@ class MessageController(QObject):
 
     @Slot(str)  # 要約を受け取り反映
     def receive_summary(self, summary):
+        self.history_manager.add_memory(summary)
+        self.history_manager.memory = self.history_manager.memory_path.read_text(
+            encoding="utf-8"
+        )
+        self.history_manager.apply_memory(self.history_manager.memory)
         self.history_manager.apply_summary(summary)
 
     def setup_workers(self):
@@ -144,11 +149,16 @@ class HistoryManager(QObject):
         self.max_history = 20
         # TODO 後で直近の履歴N個を要約の対象外とし、文章を詳細に保持
         self.recent_history_count = 4
-        self.persona_path = Path("persona.md")
 
+        self.persona_path = Path("persona.md")
         self.persona_path.touch()  # persona.mdが無いとき用に作っておく。別にあってもエラーにならない。
         self.persona = self.persona_path.read_text(encoding="utf-8")
         self.apply_persona(self.history)
+
+        self.memory_path = Path("memory.md")
+        self.memory_path.touch()
+        self.memory = self.memory_path.read_text(encoding="utf-8")
+        self.apply_memory(self.history)
 
     def update_history(self, message, role):
         self.history.append(utils.format_message(message, role))
@@ -162,3 +172,10 @@ class HistoryManager(QObject):
 
     def apply_persona(self, history):
         history.insert(0, utils.format_message(self.persona, "system"))
+
+    def apply_memory(self, history):
+        history.insert(0, utils.format_message(self.memory, "system"))
+
+    def add_memory(self, summary):
+        with self.memory_path.open("a", encoding="utf-8") as f:
+            f.write(summary + "\n\n")
