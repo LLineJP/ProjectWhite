@@ -40,7 +40,7 @@ def generate_summary(self, history):
         model=self.llm_model,
         messages=pls_make_summary,
         think=False,
-        options={"num_predict": 500, "temperature": 0.2},
+        options={"num_predict": 500, "temperature": 0.2, "num_ctx": 8192},
         keep_alive=0,
     )
     return summary.message.content

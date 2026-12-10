@@ -48,6 +48,7 @@ class LLMWorker(QObject):
             think=False,
             stream=True,
             keep_alive=self.keep_alive,
+            options={"num_ctx": 8192},
         )
 
         # 返答を順番（ストリーミング）に受け取る。
