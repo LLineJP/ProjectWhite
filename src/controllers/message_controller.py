@@ -73,8 +73,8 @@ class MessageController(QObject):
         self.history_manager.memory = self.history_manager.memory_path.read_text(
             encoding="utf-8"
         )
-        self.history_manager.apply_memory(self.history_manager.memory)
         self.history_manager.apply_summary(summary)
+        self.history_manager.apply_memory(self.history_manager.history)
 
     def setup_workers(self):
         self.gen_workers()
@@ -113,8 +113,8 @@ class MessageController(QObject):
     def command_helper(self, message):
         if message.startswith("/forget"):
             self.history_manager.history = []
-            self.history_manager.apply_persona(self.history_manager.persona)
-            self.history_manager.apply_memory(self.history_manager.memory)
+            self.history_manager.apply_persona(self.history_manager.history)
+            self.history_manager.apply_memory(self.history_manager.history)
             return True
 
         elif message.startswith("/history"):
