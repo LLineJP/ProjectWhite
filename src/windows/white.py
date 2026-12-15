@@ -18,8 +18,6 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         self.margin = 15
         self.char_size = self.window_size - self.margin * 2
 
-        self.is_closing = False
-
         # 定義したクラスからインスタンスを作る。
         self.paint_widget = PaintWidget(self.char_size, self.margin)
         self.animation_controller = AnimationController(self.paint_widget)
@@ -115,8 +113,6 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         self.input_window.show()
 
     def show_output_window(self):  # TODO: バグってるんで後で直す。
-        if self.is_closing:
-            return
         margin = 50
 
         # ウィンドウを自分と中央揃え

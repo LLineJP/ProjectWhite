@@ -1,5 +1,4 @@
 import math
-import random
 import time
 
 from PySide6.QtCore import QTimer
@@ -18,13 +17,6 @@ class AnimationController:  # キャラクターのアニメーションタイ�
         self.hover_timer.timeout.connect(self.hover_loop)
         # タイマーを開始する。
         self.hover_timer.start()
-
-        self.blink_loop()
-
-    def blink_loop(self):
-        rng = random.randint(3000, 10000)
-        self.paint_widget.blink("both")
-        QTimer.singleShot(rng, self.blink_loop)
 
     def hover_loop(self):
         # この関数では計算のみを行う。なお、Qtimerによりこの処理は16ms周期≒fps60で行われる。
