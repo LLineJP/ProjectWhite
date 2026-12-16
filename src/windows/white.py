@@ -2,6 +2,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMainWindow
 
 from ..controllers.animation_controller import AnimationController
+from ..controllers.config_controller import load_config
 from ..controllers.message_controller import MessageController
 from ..widgets.paint_widget import PaintWidget
 from .input_window import InputWindow
@@ -14,8 +15,9 @@ class White(QMainWindow):  # 関数やメソッドをまとめて分かりやす
         super().__init__()
 
         # キャラクター状態の定義
-        self.window_size = 100
-        self.margin = 15
+        self.window_size, self.margin = load_config(
+            "character", "window_size", "margin"
+        )
         self.char_size = self.window_size - self.margin * 2
 
         # 定義したクラスからインスタンスを作る。

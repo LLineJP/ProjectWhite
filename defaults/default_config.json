@@ -1,0 +1,29 @@
+{
+    "character": {
+        "window_size": 100,
+        "margin": 15,
+        "outline_color": "black",
+        "body_color": "white",
+        "outline_thickness": 1.5
+    },
+    "animation": {
+        "hover_power": 3,
+        "hover_period": 3,
+        "hover_interval": 16
+    },
+    "llm": {
+        "model": "",
+        "keep_alive": "1m"
+    },
+    "history": {
+        "max_history": 20
+    },
+    "input_window": {
+        "window_width": 300,
+        "window_height": 60
+    },
+    "output_window": {
+        "window_width": 300,
+        "window_height": 60
+    }
+}

@@ -1,14 +1,17 @@
 import PySide6.QtWidgets
 from PySide6.QtCore import Qt, Signal, Slot
 
+from ..controllers.config_controller import load_config
+
 
 class InputWindow(PySide6.QtWidgets.QWidget):
     def __init__(self):
         super().__init__()  # 初期化
 
         # サイズ宣言
-        self.window_width = 300
-        self.window_height = 60
+        self.window_width, self.window_height = load_config(
+            "input_window", "window_width", "window_height"
+        )
 
         # ウィンドウ系
         self.setWindowFlags(

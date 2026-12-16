@@ -1,6 +1,8 @@
 import PySide6.QtWidgets
 from PySide6.QtCore import Qt, Signal, Slot
 
+from ..controllers.config_controller import load_config
+
 
 class OutputWindow(PySide6.QtWidgets.QWidget):
     def __init__(self):
@@ -10,9 +12,10 @@ class OutputWindow(PySide6.QtWidgets.QWidget):
 
         self.is_first_output = False
 
-        # サイズ宣言（何かしらアウトプットの表示が対応されるまで一回解除中）
-        self.window_width = 300
-        self.window_height = 60
+        # サイズ宣言（
+        self.window_width, self.window_height = load_config(
+            "output_window", "window_width", "window_height"
+        )
 
         # 最前面固定
         self.setWindowFlags(Qt.WindowType.WindowStaysOnTopHint)
@@ -22,9 +25,6 @@ class OutputWindow(PySide6.QtWidgets.QWidget):
 
         # レイアウト宣言
         layout = PySide6.QtWidgets.QHBoxLayout()
-
-        # サイズ固定（何かしらアウトプットの表示が対応されるまで一回解除中）
-        # self.setFixedSize(self.window_width, self.window_height)
 
         # ラベル宣言
         self.label = PySide6.QtWidgets.QLabel(self)

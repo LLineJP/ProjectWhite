@@ -5,12 +5,11 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 
 from ..workers import llm_worker, summary_woker, utils
+from .config_controller import load_config
 
-llm_model = "hf.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive:Q4_K_M"
+llm_model, keep_alive = load_config("llm", "model", "keep_alive")
 
 ollama_path = os.path.expandvars(r"%LOCALAPPDATA%\Programs\Ollama\ollama.exe")
-
-keep_alive = "1m"
 
 
 class MessageController(QObject):
@@ -152,9 +151,7 @@ class HistoryManager(QObject):
     def __init__(self):
         super().__init__()
         self.history: list[dict] = []
-        self.max_history = 20
-        # TODO 後で直近の履歴N個を要約の対象外とし、文章を詳細に保持
-        self.recent_history_count = 4
+        self.max_history = load_config("history", "max_history")
 
         self.persona_path = Path("persona.md")
         self.persona_path.touch()  # persona.mdが無いとき用に作っておく。別にあってもエラーにならない。
@@ -168,7 +165,7 @@ class HistoryManager(QObject):
 
     def update_history(self, message, role):
         self.history.append(utils.format_message(message, role))
-        if len(self.history) > self.max_history:
+        if len(self.history) > self.max_history:  # type: ignore
             self.summarize_this.emit(self.history)
         return self.history
 

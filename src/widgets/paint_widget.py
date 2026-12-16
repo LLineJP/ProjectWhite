@@ -1,6 +1,8 @@
-from PySide6.QtCore import QPoint, QTimer
+from PySide6.QtCore import QPoint
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
+
+from ..controllers.config_controller import load_config
 
 
 class PaintWidget(QWidget):  # 描画系のクラス定義
@@ -26,6 +28,9 @@ class PaintWidget(QWidget):  # 描画系のクラス定義
         self.draw_body(painter, self.char_size)
 
     def draw_body(self, painter, char_size):
+        outline_color, body_color, outline_thickness = load_config(
+            "character", "outline_color", "body_color", "outline_thickness"
+        )
 
         self.char_half = int(char_size // 2)
         self.center = int(self.height() // 2)
@@ -37,9 +42,11 @@ class PaintWidget(QWidget):  # 描画系のクラス定義
             QPoint(self.margin, self.center),  # 左
         )
 
-        painter.setPen(QPen(QColor("black"), 1.5))  # ペン色と太さの設定
+        painter.setPen(
+            QPen(QColor(outline_color), outline_thickness)
+        )  # ペン色と太さの設定
 
-        painter.setBrush(QColor("white"))  # 塗りつぶし色の設定
+        painter.setBrush(QColor(body_color))  # 塗りつぶし色の設定
 
         painter.drawPolygon(starting_point)  # タプルをもとに描画
 
