@@ -9,7 +9,7 @@ def load_config(section, *keys):
 
     if not config_path.exists():
         default_config_path = Path(r"defaults/default_config.json")
-        dest_path = Path(".")
+        dest_path = Path("config.json") 
 
         copy(default_config_path, dest_path)
 
