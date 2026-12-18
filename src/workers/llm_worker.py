@@ -53,5 +53,4 @@ class LLMWorker(QObject):
 
         # 返答を順番（ストリーミング）に受け取る。
         for chunk in response:
-            print(repr(chunk.message))
             yield chunk.message.content
