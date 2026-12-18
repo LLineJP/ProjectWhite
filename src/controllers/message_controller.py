@@ -8,6 +8,10 @@ from ..workers import llm_worker, summary_woker
 from .config_controller import load_config
 
 llm_model, keep_alive = load_config("llm", "model", "keep_alive")
+max_history = load_config("history", "max_history")
+
+persona_path = "persona.md"
+memory_path = "memory.md"
 
 ollama_path = os.path.expandvars(r"%LOCALAPPDATA%\Programs\Ollama\ollama.exe")
 
@@ -31,7 +35,9 @@ class MessageController(QObject):
 
     def __init__(self):
         super().__init__()  # 初期化
-        self.history_manager = history_manager.HistoryManager()
+        self.history_manager = history_manager.HistoryManager(
+            max_history, persona_path, memory_path
+        )
         self.llm_thread = QThread()  # スレッド（本体とは別の作業場所）を作る
         self.summary_thread = QThread()
 
@@ -49,6 +55,10 @@ class MessageController(QObject):
     @Slot(str)  # 返信を履歴に追加し出力へ。
     def receive_message(self, response):
         self.history_manager.update_history(response, "assistant")
+
+        if self.history_manager.needs_summary():
+            self.request_summary.emit(self.history_manager.history)
+
         self.returned_message.emit(response)
         self.is_thinking.emit(False)
 
@@ -61,18 +71,10 @@ class MessageController(QObject):
     def receive_chunk(self, chunk):
         self.returned_chunk.emit(chunk)
 
-    @Slot(list)  # 要約をリクエスト
-    def receive_summary_request(self, history):
-        self.request_summary.emit(history)
-
     @Slot(str)  # 要約を受け取り反映
     def receive_summary(self, summary):
         self.history_manager.add_memory(summary)
-        self.history_manager.memory = self.history_manager.memory_path.read_text(
-            encoding="utf-8"
-        )
         self.history_manager.apply_summary(summary)
-        self.history_manager.apply_memory(self.history_manager.history)
 
     def setup_workers(self):
         self.gen_workers()
@@ -105,7 +107,6 @@ class MessageController(QObject):
         self.llm_worker.response_received.connect(self.receive_message)
 
         # 要約
-        self.history_manager.summarize_this.connect(self.receive_summary_request)
         self.request_summary.connect(self.summary_worker.summarize_request)
         self.summary_worker.summarize_done.connect(self.receive_summary)
 
@@ -121,7 +122,7 @@ class MessageController(QObject):
             return True
 
         elif message.startswith("/compact"):
-            self.history_manager.summarize_this.emit(self.history_manager.history)
+            self.request_summary.emit(self.history_manager.history)
             print("Summarized!")
             return True
 

@@ -1,38 +1,35 @@
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Signal
-
-from ..controllers.config_controller import load_config
 from . import utils
 
 
-class HistoryManager(QObject):
-    summarize_this = Signal(list)
-
-    def __init__(self):
-        super().__init__()
+class HistoryManager:
+    def __init__(self, max_history, persona_path, memory_path):
         self.history: list[dict] = []
-        self.max_history = load_config("history", "max_history")
+        self.max_history = max_history
 
-        self.persona_path = Path("persona.md")
-        self.persona_path.touch()  # persona.mdが無いとき用に作っておく。別にあってもエラーにならない。
-        self.persona = self.persona_path.read_text(encoding="utf-8")
+        # ペルソナ適用
+        self.persona_path = Path(persona_path)
+        self.persona = self._read_or_create(self.persona_path)
         self.apply_persona(self.history)
 
-        self.memory_path = Path("memory.md")
-        self.memory_path.touch()
-        self.memory = self.memory_path.read_text(encoding="utf-8")
+        # 記憶適用
+        self.memory_path = Path(memory_path)
+        self.memory = self._read_or_create(self.memory_path)
         self.apply_memory(self.history)
+
+    def _read_or_create(self, path: Path) -> str:
+        path.touch()  # 無いとき用に作っておく。別にあってもエラーにならない。
+        return path.read_text(encoding="utf-8")
 
     def update_history(self, message, role):
         self.history.append(utils.format_message(message, role))
-        if len(self.history) > self.max_history:  # type: ignore
-            self.summarize_this.emit(self.history)
         return self.history
 
     def apply_summary(self, summary):
         self.history = [utils.format_message(summary, "user")]
         self.apply_persona(self.history)
+        self.apply_memory(self.history)
 
     def apply_persona(self, history):
         history.insert(0, utils.format_message(self.persona, "system"))
@@ -43,3 +40,7 @@ class HistoryManager(QObject):
     def add_memory(self, summary):
         with self.memory_path.open("a", encoding="utf-8") as f:
             f.write(summary + "\n\n")
+        self.memory += summary + "\n\n"
+
+    def needs_summary(self):
+        return len(self.history) > self.max_history
