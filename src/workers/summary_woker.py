@@ -5,7 +5,7 @@ from ..harness import utils
 
 
 class SummaryWorker(QObject):
-    summarize_done = Signal(str)
+    summarize_done = Signal(str, str)  # 返信と用途
     llm_error = Signal(str)
 
     def __init__(self, model: str):
@@ -13,12 +13,12 @@ class SummaryWorker(QObject):
         self.ollama_url = "http://localhost:11434/"
         self.llm_model = model
 
-    @Slot(list)  # 履歴を受け取り要約を返す。
-    def summarize_request(self, history):
+    @Slot(list, str)  # 履歴を受け取り要約を返す。
+    def summarize_request(self, history, purpose):
         is_connected, reason = utils.connection_check(self.ollama_url)
         if is_connected:
             summary = generate_summary(self, history)  # TODO 例外処理を実装
-            self.summarize_done.emit(summary)
+            self.summarize_done.emit(summary, purpose)
         else:
             self.llm_error.emit(str(reason))
 

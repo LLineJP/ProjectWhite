@@ -31,7 +31,7 @@ class MessageController(QObject):
 
     new_message_started = Signal()
 
-    request_summary = Signal(list)
+    request_summary = Signal(list, str)  # リストと用途
 
     def __init__(self):
         super().__init__()  # 初期化
@@ -57,7 +57,7 @@ class MessageController(QObject):
         self.history_manager.update_history(response, "assistant")
 
         if self.history_manager.needs_summary():
-            self.request_summary.emit(self.history_manager.history)
+            self.request_summary.emit(self.history_manager.history, "compact")
 
         self.returned_message.emit(response)
         self.is_thinking.emit(False)
@@ -71,10 +71,12 @@ class MessageController(QObject):
     def receive_chunk(self, chunk):
         self.returned_chunk.emit(chunk)
 
-    @Slot(str)  # 要約を受け取り反映
-    def receive_summary(self, summary):
-        self.history_manager.add_memory(summary)
-        self.history_manager.apply_summary(summary)
+    @Slot(str, str)  # 要約を受け取り反映
+    def receive_summary(self, summary, purpose):
+        if purpose == "compact":
+            self.history_manager.apply_summary(summary)
+        elif purpose == "remember":
+            self.history_manager.add_memory(summary)
 
     def setup_workers(self):
         self.gen_workers()
@@ -122,7 +124,7 @@ class MessageController(QObject):
             return True
 
         elif message.startswith("/compact"):
-            self.request_summary.emit(self.history_manager.history)
+            self.request_summary.emit(self.history_manager.history, "compact")
             print("Summarized!")
             return True
 
@@ -134,7 +136,7 @@ class MessageController(QObject):
             return True
 
         elif message.startswith("/remember"):
-            self.request_summary.emit(self.history_manager.history)
+            self.request_summary.emit(self.history_manager.history, "remember")
             return True
 
         return False
