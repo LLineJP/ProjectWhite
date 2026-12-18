@@ -1,7 +1,7 @@
 from ollama import chat
 from PySide6.QtCore import QObject, Signal, Slot
 
-from . import utils
+from ..harness import utils
 
 
 class SummaryWorker(QObject):
