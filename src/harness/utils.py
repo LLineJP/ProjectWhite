@@ -1,5 +1,6 @@
 import urllib.error
 import urllib.request
+from typing import Any
 
 
 def connection_check(url):
@@ -16,6 +17,8 @@ def connection_check(url):
         return (False, e)
 
 
-def format_message(message, role):
-    response = {"role": role, "content": message}
+def format_message(message, role, tool_calls: list | None = None) -> dict:
+    response: dict[str, Any] = {"role": role, "content": message}
+    if tool_calls:
+        response["tool_calls"] = tool_calls
     return response
