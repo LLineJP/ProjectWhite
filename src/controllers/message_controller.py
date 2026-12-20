@@ -3,7 +3,7 @@ import subprocess
 
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 
-from ..harness import history_manager
+from ..harness import history_manager, main_loop
 from ..workers import llm_worker, summary_woker
 from .config_controller import load_config
 
@@ -54,6 +54,7 @@ class MessageController(QObject):
 
     @Slot(str)  # 返信を履歴に追加し出力へ。
     def receive_message(self, response):
+        main_loop.agent_loop(response, llm_model, ollama_path)
         self.history_manager.update_history(response, "assistant")
 
         if self.history_manager.needs_summary():
