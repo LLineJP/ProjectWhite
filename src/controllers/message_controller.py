@@ -54,7 +54,7 @@ class MessageController(QObject):
 
     @Slot(str)  # 返信を履歴に追加し出力へ。
     def receive_message(self, response):
-        main_loop.agent_loop(response, llm_model, ollama_path)
+        main_loop.agent_loop(llm_model, self.history_manager.history)
         self.history_manager.update_history(response, "assistant")
 
         if self.history_manager.needs_summary():
