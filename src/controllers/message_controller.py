@@ -54,13 +54,17 @@ class MessageController(QObject):
 
     @Slot(str)  # 返信を履歴に追加し出力へ。
     def receive_message(self, response):
-        main_loop.agent_loop(llm_model, self.history_manager.history)
-        self.history_manager.update_history(response, "assistant")
+        result = main_loop.agent_loop(llm_model, self.history_manager.history)
+
+        if isinstance(result, list):
+            output = result[-1].content  # pyright: ignore[reportAttributeAccessIssue]
+        else:
+            output = str(result)
 
         if self.history_manager.needs_summary():
             self.request_summary.emit(self.history_manager.history, "compact")
 
-        self.returned_message.emit(response)
+        self.returned_message.emit(output)
         self.is_thinking.emit(False)
 
     @Slot(str)  # エラーをoutputnに転送
