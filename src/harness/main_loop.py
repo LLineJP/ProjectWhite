@@ -1,29 +1,42 @@
 from ollama import chat
 
-from .pwsh import run
+from ..controllers.tool_manager import get_tools_dict
+from ..tools.pwsh import run
 from .utils import connection_check
 
 
+def use_tool(response, history):
+    for tool_call in response.message.tool_calls:
+        if tool_call.function.name == "run":
+            command = tool_call.function.arguments["command"]
+            output = run(command)
+
+            history.append(
+                {
+                    "role": "tool",
+                    "tool_name": "run",
+                    "content": str(output),
+                }
+            )
+
+        else:
+            history.append(
+                {
+                    "role": "tool",
+                    "tool_name": tool_call.function.name,
+                    "content": "error: unknown tool",
+                }
+            )
+
+
 def agent_loop(llm_model, history):
-    tools = [
-        {
-            "type": "function",
-            "function": {
-                "name": "run",
-                "description": "Run a command in Windows PowerShell 7.7.1 and return stdout, stderr and exit code.",
-                "parameters": {
-                    "type": "object",
-                    "properties": {"command": {"type": "string"}},
-                    "required": ["command"],
-                },
-            },
-        }
-    ]
 
     ollama_url = "http://localhost:11434/"
     loop_count = 0
 
     is_connected, reason = connection_check(ollama_url)
+
+    tools = get_tools_dict()
 
     if is_connected:
         response = chat(
@@ -48,27 +61,7 @@ def agent_loop(llm_model, history):
 
         history.append(response.message)
 
-        for tool_call in response.message.tool_calls:
-            if tool_call.function.name == "run":
-                command = tool_call.function.arguments["command"]
-                output = run(command)
-
-                history.append(
-                    {
-                        "role": "tool",
-                        "tool_name": "run",
-                        "content": str(output),
-                    }
-                )
-
-            else:
-                history.append(
-                    {
-                        "role": "tool",
-                        "tool_name": tool_call.function.name,
-                        "content": "error: unknown tool",
-                    }
-                )
+        use_tool(response, history)
 
         is_connected, reason = connection_check(ollama_url)
 
