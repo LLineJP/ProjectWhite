@@ -2,12 +2,12 @@ import sys
 
 from PySide6.QtWidgets import QApplication
 
-from src.windows.white import White
+from src.companion.lauro import Lauro
 
 
 def main():
     app = QApplication(sys.argv)
-    window = White()  # インスタンス生成
+    window = Lauro()  # インスタンス生成
     window.show()
     sys.exit(app.exec())  # イベントループの開始。
 

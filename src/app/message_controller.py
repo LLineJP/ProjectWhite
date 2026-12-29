@@ -3,15 +3,17 @@ import subprocess
 
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 
-from ..harness import history_manager, main_loop
-from ..workers import llm_worker, summary_woker
-from .config_controller import load_config
+from ..harness import main_loop
+from ..harness.history import history_manager
+from ..utils.config_controller import load_config
+from .workers import llm_worker
+from .workers import summary_worker as summary_woker
 
 llm_model, keep_alive = load_config("llm", "model", "keep_alive")
 max_history = load_config("history", "max_history")
 
-persona_path = "persona.md"
-memory_path = "memory.md"
+persona_path = r"context\persona.md"
+memory_path = r"context\memory.md"
 
 ollama_path = os.path.expandvars(r"%LOCALAPPDATA%\Programs\Ollama\ollama.exe")
 
@@ -47,6 +49,7 @@ class MessageController(QObject):
     def send_to_worker(self, message):
         if self.command_helper(message):
             return
+        print("[DEBUG] INPUT IS " + str(message))
         history = self.history_manager.update_history(message, "user")
         self.request_llm.emit(history)
         self.is_thinking.emit(True)

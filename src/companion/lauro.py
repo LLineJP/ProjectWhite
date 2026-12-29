@@ -1,15 +1,15 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMainWindow
 
-from ..controllers.animation_controller import AnimationController
-from ..controllers.config_controller import load_config
-from ..controllers.message_controller import MessageController
-from ..widgets.paint_widget import PaintWidget
-from .input_window import InputWindow
-from .output_window import OutputWindow
+from ..app.message_controller import MessageController
+from ..ui.input_window import InputWindow
+from ..ui.output_window import OutputWindow
+from ..utils.config_controller import load_config
+from .animation.animation_controller import AnimationController
+from .widgets.paint_widget import PaintWidget
 
 
-class White(QMainWindow):  # 関数やメソッドをまとめて分かりやすく（クラス）
+class Lauro(QMainWindow):  # 関数やメソッドをまとめて分かりやすく（クラス）
     # 初期化メソッド。勝手に最初に実行される。コンストラクタ。
     def __init__(self):  # selfは作られたオブジェクト（インスタンス）自身を指す。
         super().__init__()

@@ -1,7 +1,7 @@
 from ollama import chat
 from PySide6.QtCore import QObject, Signal, Slot
 
-from ..harness import utils
+from ...utils import utils
 
 
 class LLMWorker(QObject):

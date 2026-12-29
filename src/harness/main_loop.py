@@ -1,8 +1,8 @@
 from ollama import chat
 
-from .tool_manager import get_tools_dict
-from ..tools.pwsh import run_pwsh
-from .utils import connection_check
+from ..utils.utils import connection_check
+from .tools.pwsh import run_pwsh
+from .tools.tool_manager import get_tools_dict
 
 
 def use_tool(response, history):

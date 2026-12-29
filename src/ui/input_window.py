@@ -1,7 +1,7 @@
 import PySide6.QtWidgets
 from PySide6.QtCore import Qt, Signal, Slot
 
-from ..controllers.config_controller import load_config
+from ..utils.config_controller import load_config
 
 
 class InputWindow(PySide6.QtWidgets.QWidget):

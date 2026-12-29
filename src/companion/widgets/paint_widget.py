@@ -2,7 +2,7 @@ from PySide6.QtCore import QPoint, QTimer
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 
-from ..controllers.config_controller import load_config
+from ...utils.config_controller import load_config
 
 
 class PaintWidget(QWidget):  # 描画系のクラス定義

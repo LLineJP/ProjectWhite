@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from . import utils
+from ...utils import utils
 
 
 class HistoryManager:

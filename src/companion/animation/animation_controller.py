@@ -4,7 +4,7 @@ import time
 
 from PySide6.QtCore import QTimer
 
-from .config_controller import load_config
+from ...utils.config_controller import load_config
 
 
 class AnimationController:  # キャラクターのアニメーションタイミングと状態を管理したい。
