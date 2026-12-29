@@ -1,20 +1,20 @@
 from ollama import chat
 
 from ..controllers.tool_manager import get_tools_dict
-from ..tools.pwsh import run
+from ..tools.pwsh import run_pwsh
 from .utils import connection_check
 
 
 def use_tool(response, history):
     for tool_call in response.message.tool_calls:
-        if tool_call.function.name == "run":
+        if tool_call.function.name == "run_pwsh":
             command = tool_call.function.arguments["command"]
-            output = run(command)
+            output = run_pwsh(command)
 
             history.append(
                 {
                     "role": "tool",
-                    "tool_name": "run",
+                    "tool_name": "run_pwsh",
                     "content": str(output),
                 }
             )

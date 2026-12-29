@@ -1,7 +1,7 @@
 import subprocess
 
 
-def run(command: str, timeout: int = 30, cwd: str | None = None) -> str:
+def run_pwsh(command: str, timeout: int = 30, cwd: str | None = None) -> str:
     try:
         result = subprocess.run(
             [
