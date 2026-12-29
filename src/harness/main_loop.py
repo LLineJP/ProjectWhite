@@ -1,6 +1,6 @@
 from ollama import chat
 
-from ..controllers.tool_manager import get_tools_dict
+from .tool_manager import get_tools_dict
 from ..tools.pwsh import run_pwsh
 from .utils import connection_check
 
