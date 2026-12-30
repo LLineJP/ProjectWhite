@@ -51,23 +51,17 @@ class MessageController(QObject):
             return
         print("[DEBUG] INPUT IS " + str(message))
         history = self.history_manager.update_history(message, "user")
-        self.request_llm.emit(history)
+        self.request_llm.emit(list(history))
         self.is_thinking.emit(True)
         self.new_message_started.emit()
 
-    @Slot(str)  # 返信を履歴に追加し出力へ。
-    def receive_message(self, response):
-        result = main_loop.agent_loop(llm_model, self.history_manager.history)
-
-        if isinstance(result, list):
-            output = result[-1].content  # pyright: ignore[reportAttributeAccessIssue]
-        else:
-            output = str(result)
+    @Slot(list)  # 今回増えたメッセージを履歴に足す
+    def receive_message(self, new_messages):
+        self.history_manager.history.extend(new_messages)
 
         if self.history_manager.needs_summary():
             self.request_summary.emit(self.history_manager.history, "compact")
 
-        self.returned_message.emit(output)
         self.is_thinking.emit(False)
 
     @Slot(str)  # エラーをoutputnに転送
